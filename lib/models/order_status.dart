@@ -1,0 +1,59 @@
+import 'fulfilment.dart';
+
+/// The single status model used by customer and admin screens (FR-07, FR-13).
+///
+/// Delivery:  submitted → accepted → preparing → readyForDelivery → outForDelivery → delivered
+/// Pickup:    submitted → accepted → preparing → readyForPickup → collected
+/// Ending early: rejected (only from submitted) or cancelled (from any non-final status).
+///
+/// IMPORTANT: firestore.rules contains the same rules. If you change the
+/// transitions here, change them there too.
+enum OrderStatus {
+  submitted('submitted', 'Submitted', 'Order received – waiting for Santai Bites to accept it.'),
+  accepted('accepted', 'Accepted', 'Santai Bites has accepted your order.'),
+  preparing('preparing', 'Preparing', 'Your food is being prepared.'),
+  readyForDelivery('ready_for_delivery', 'Ready for delivery', 'Packed and waiting for a runner.'),
+  outForDelivery('out_for_delivery', 'Out for delivery', 'A runner is on the way to you.'),
+  delivered('delivered', 'Delivered', 'Order delivered. Enjoy!'),
+  readyForPickup('ready_for_pickup', 'Ready for pickup', 'Ready! Please collect it at the pickup point.'),
+  collected('collected', 'Collected', 'Order collected. Enjoy!'),
+  rejected('rejected', 'Rejected', 'Santai Bites could not accept this order.'),
+  cancelled('cancelled', 'Cancelled', 'This order was cancelled.');
+
+  const OrderStatus(this.id, this.label, this.customerDescription);
+
+  /// Value stored in Firestore.
+  final String id;
+  final String label;
+  final String customerDescription;
+
+  static OrderStatus fromId(String? id) =>
+      OrderStatus.values.firstWhere((s) => s.id == id, orElse: () => OrderStatus.submitted);
+
+  /// The normal progress track for a fulfilment method.
+  static List<OrderStatus> track(Fulfilment f) => f == Fulfilment.delivery
+      ? const [submitted, accepted, preparing, readyForDelivery, outForDelivery, delivered]
+      : const [submitted, accepted, preparing, readyForPickup, collected];
+
+  bool get isFinal => this == delivered || this == collected || this == rejected || this == cancelled;
+  bool get isEndedEarly => this == rejected || this == cancelled;
+  bool get isCompleted => this == delivered || this == collected;
+
+  /// True when the order has been accepted (or progressed further) by the business.
+  bool get isAccepted => !isEndedEarly && this != submitted;
+
+  /// Statuses an operator may move to from this status.
+  List<OrderStatus> nextOptions(Fulfilment f) {
+    if (isFinal) return const [];
+    final t = track(f);
+    final i = t.indexOf(this);
+    final forward = i < 0 ? <OrderStatus>[] : t.sublist(i + 1);
+    return [
+      ...forward,
+      if (this == submitted) rejected,
+      cancelled,
+    ];
+  }
+
+  bool canMoveTo(OrderStatus to, Fulfilment f) => nextOptions(f).contains(to);
+}

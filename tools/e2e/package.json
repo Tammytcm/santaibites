@@ -1,0 +1,12 @@
+{
+  "name": "santai-bites-e2e",
+  "private": true,
+  "description": "Browser tests for the Santai Bites demo build (local Firebase emulators only).",
+  "scripts": {
+    "setup": "node setup.js",
+    "test": "node flow.js && node flow2.js && node flow3.js && node dup.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
