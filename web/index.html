@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Santai Bites – order lokching skewers, potato snacks and drinks for delivery or self-pickup around Ghedup / UUM.">
+  <meta name="theme-color" content="#E05A2B">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Santai Bites">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Santai Bites</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!--
+    DEMO / EMULATOR MODE ONLY.
+    In a release build the Firebase Auth web SDK restores a saved login before
+    Dart code can point it at the local Auth emulator, so that first request
+    would go to the real Google servers with the fake key "demo-api-key", be
+    rejected, and sign the guest customer out. This shim sends only requests
+    that carry key=demo-api-key to the local Auth emulator (port 9099).
+    Requests made with a real project's API key are never touched.
+  -->
+  <script>
+    (function () {
+      var authHosts = /^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//;
+      var emulator = 'http://' + (location.hostname || 'localhost') + ':9099/';
+      var realFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (authHosts.test(url) && url.indexOf('key=demo-api-key') !== -1) {
+          var target = url.replace('https://', emulator);
+          return realFetch(typeof input === 'string' ? target : new Request(target, input), init);
+        }
+        return realFetch(input, init);
+      };
+    })();
+  </script>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

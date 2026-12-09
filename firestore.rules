@@ -1,0 +1,271 @@
+rules_version = '2';
+
+// ===========================================================================
+// Santai Bites – Firestore Security Rules
+//
+// These rules are the TRUSTED check. The Flutter app also validates input,
+// but anyone can bypass a web page, so every important rule is repeated here:
+//   * customers can only create valid orders and read their OWN orders;
+//   * prices, totals, availability, stock and "shop open" are re-checked
+//     against the live database (a customer cannot change the price);
+//   * only operators (documents in /operators created in the Firebase
+//     Console) can manage menu, settings and order progress;
+//   * order status can only move forward along the defined workflow.
+//
+// Keep the status workflow in sync with lib/models/order_status.dart.
+// ===========================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // An operator has a document /operators/{uid} with active == true.
+    // Customers can never create this document (see /operators below).
+    function isOperator() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/operators/$(request.auth.uid))
+        && get(/databases/$(database)/documents/operators/$(request.auth.uid)).data.active == true;
+    }
+
+    function isStr(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function isMoney(v) {
+      return v is int && v >= 0 && v <= 10000000;
+    }
+
+    // ---------- operators ----------
+    // Created manually in the Firebase Console (see docs/FIREBASE_SETUP.md).
+    match /operators/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ---------- public business settings ----------
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isOperator() && docId == 'business' && validSettings(request.resource.data);
+    }
+
+    function validSettings(d) {
+      return d.status in ['open', 'paused', 'closed']
+        && isMoney(d.deliveryFeeSen)
+        && d.deliveryEnabled is bool && d.pickupEnabled is bool
+        && d.acceptCashOnDelivery is bool && d.acceptCashOnPickup is bool && d.acceptDuitNow is bool
+        && isStr(d.businessName, 1, 80)
+        && isStr(d.whatsappNumber, 0, 20)
+        && isStr(d.pickupLocation, 0, 200)
+        && isStr(d.announcement, 0, 300);
+    }
+
+    // ---------- menu ----------
+    match /menu_items/{itemId} {
+      // Customers only see visible items. Their queries must filter visible == true.
+      allow read: if resource.data.visible == true || isOperator();
+      allow create, update: if isOperator() && validMenuItem(request.resource.data);
+      // Real items are hidden, not deleted, to keep history. Only demo items can be deleted.
+      allow delete: if isOperator() && resource.data.isDemo == true;
+    }
+
+    function validMenuItem(d) {
+      return isStr(d.name, 1, 60)
+        && d.category in ['lokching', 'potato', 'drinks']
+        && isStr(d.description, 0, 300)
+        && d.priceSen is int && d.priceSen > 0 && d.priceSen <= 100000
+        && d.available is bool && d.visible is bool
+        && 'stock' in d && (d.stock == null || (d.stock is int && d.stock >= 0 && d.stock <= 9999))
+        && isStr(d.imageAsset, 0, 100)
+        && isStr(d.imageUrl, 0, 500);
+    }
+
+    // ---------- order reference counter ----------
+    // /counters/orders = { next: 1025, lastOrderId: "<id>" }
+    // A customer may only add 1, and only in the same batch that creates the
+    // order using the old number. This gives unique references like SB-1025.
+    //
+    // Firestore allows at most 1000 rule expressions per written document, so
+    // the checks on a new order are split between the two writes:
+    //   * the ORDER write checks owner, timestamps, prices and totals;
+    //   * this COUNTER write checks shop status, customer details, delivery,
+    //     payment, availability and stock (reading the order with getAfter).
+    // Both writes must pass, otherwise nothing is saved.
+    match /counters/{counterId} {
+      allow read: if counterId == 'orders';
+      allow create, delete: if isOperator();
+      allow update: if (counterId == 'orders' && signedIn() && validCounterBump()) || isOperator();
+    }
+
+    function validCounterBump() {
+      return counterBumpOk(request.resource.data,
+        getAfter(/databases/$(database)/documents/orders/$(request.resource.data.lastOrderId)).data,
+        get(/databases/$(database)/documents/settings/business).data);
+    }
+
+    function counterBumpOk(d, o, s) {
+      return d.diff(resource.data).affectedKeys().hasOnly(['next', 'lastOrderId'])
+        && d.next == resource.data.next + 1
+        && o.refNumber == resource.data.next
+        && o.customerUid == request.auth.uid
+        && o.status == 'submitted'
+        // the shop must be open
+        && s.status == 'open'
+        // customer details
+        && isStr(o.customerName, 2, 60)
+        && o.customerPhone is string && o.customerPhone.matches('^01[0-9]{8,9}$')
+        && isStr(o.orderNote, 0, 300)
+        && validFulfilment(o, s)
+        && validPayment(o, s)
+        // every item still available and in stock
+        && inStock(o.items, 0) && inStock(o.items, 1) && inStock(o.items, 2) && inStock(o.items, 3)
+        && inStock(o.items, 4) && inStock(o.items, 5) && inStock(o.items, 6) && inStock(o.items, 7);
+    }
+
+    function inStock(items, i) {
+      return i >= items.size()
+        || menuAllows(items[i].qty, get(/databases/$(database)/documents/menu_items/$(items[i].itemId)).data);
+    }
+
+    function menuAllows(qty, m) {
+      return m.visible == true && m.available == true && (m.stock == null || m.stock >= qty);
+    }
+
+    function validFulfilment(d, s) {
+      return d.pickupLocation == s.pickupLocation && (
+        (d.fulfilment == 'delivery' && s.deliveryEnabled == true
+          && d.deliveryFeeSen == s.deliveryFeeSen && isStr(d.address, 5, 200))
+        || (d.fulfilment == 'pickup' && s.pickupEnabled == true
+          && d.deliveryFeeSen == 0 && d.address == '')
+      );
+    }
+
+    function validPayment(d, s) {
+      return (d.paymentMethod == 'cash_on_delivery' && d.fulfilment == 'delivery' && s.acceptCashOnDelivery == true)
+        || (d.paymentMethod == 'cash_on_pickup' && d.fulfilment == 'pickup' && s.acceptCashOnPickup == true)
+        || (d.paymentMethod == 'duitnow' && s.acceptDuitNow == true);
+    }
+
+    // ---------- orders ----------
+    match /orders/{orderId} {
+      // "resource == null" lets the app check whether its own order ID already
+      // exists (duplicate-submission protection) without revealing anything.
+      allow get: if (signedIn() && (resource == null || resource.data.customerUid == request.auth.uid))
+        || isOperator();
+      // Customers' queries must include where('customerUid', '==', uid).
+      allow list: if (signedIn() && resource.data.customerUid == request.auth.uid) || isOperator();
+
+      allow create: if (signedIn() && validCustomerOrder(orderId))
+        || (isOperator() && request.resource.data.isDemo == true);
+
+      // Customers can never update an order (they contact the shop on WhatsApp).
+      allow update: if isOperator() && validOperatorUpdate();
+
+      allow delete: if isOperator() && resource.data.isDemo == true;
+    }
+
+    // Part 1 of the new-order check (part 2 is in validCounterBump above).
+    function validCustomerOrder(orderId) {
+      return validOrder(orderId, request.resource.data,
+        getAfter(/databases/$(database)/documents/counters/orders).data);
+    }
+
+    function validOrder(orderId, d, counter) {
+      // Any missing field makes the checks fail, so hasOnly() is enough.
+      return d.keys().hasOnly(['ref', 'refNumber', 'customerUid', 'customerName', 'customerPhone',
+              'fulfilment', 'address', 'pickupLocation', 'items', 'subtotalSen', 'deliveryFeeSen',
+              'totalSen', 'orderNote', 'paymentMethod', 'paymentStatus', 'status', 'statusTimes',
+              'createdAt', 'updatedAt', 'isDemo'])
+        && d.customerUid == request.auth.uid
+        && d.isDemo == false
+        && d.createdAt == request.time
+        && d.updatedAt == request.time
+        // a new order always starts as submitted + payment pending
+        && d.status == 'submitted'
+        && d.paymentStatus == 'pending'
+        && d.statusTimes == {'submitted': request.time}
+        // unique reference number, reserved through the counter
+        && d.refNumber is int
+        && d.ref == 'SB-' + string(d.refNumber)
+        && counter.next == d.refNumber + 1
+        && counter.lastOrderId == orderId
+        // 1 to 8 lines, prices from the live menu, totals add up
+        && d.items is list
+        && d.items.size() >= 1 && d.items.size() <= 8
+        && validLine(d.items, 0) && validLine(d.items, 1) && validLine(d.items, 2) && validLine(d.items, 3)
+        && validLine(d.items, 4) && validLine(d.items, 5) && validLine(d.items, 6) && validLine(d.items, 7)
+        && d.deliveryFeeSen is int
+        && d.subtotalSen == lineSum(d.items)
+        && d.totalSen == d.subtotalSen + d.deliveryFeeSen;
+    }
+
+    function validLine(items, i) {
+      return i >= items.size()
+        || priceMatches(items[i], get(/databases/$(database)/documents/menu_items/$(items[i].itemId)).data);
+    }
+
+    // The price and name must equal the CURRENT menu item in the database.
+    function priceMatches(line, m) {
+      return line.size() == 5
+        && line.qty is int && line.qty >= 1 && line.qty <= 20
+        && line.name == m.name
+        && line.unitPriceSen == m.priceSen
+        && line.note is string && line.note.size() <= 120;
+    }
+
+    function lineTotalAt(items, i) {
+      return i < items.size() ? items[i].unitPriceSen * items[i].qty : 0;
+    }
+
+    function lineSum(items) {
+      return lineTotalAt(items, 0) + lineTotalAt(items, 1) + lineTotalAt(items, 2) + lineTotalAt(items, 3)
+        + lineTotalAt(items, 4) + lineTotalAt(items, 5) + lineTotalAt(items, 6) + lineTotalAt(items, 7);
+    }
+
+    // ---------- operator updates ----------
+    function validOperatorUpdate() {
+      let d = request.resource.data;
+      let r = resource.data;
+      let changed = d.diff(r).affectedKeys();
+      let statusChanged = d.status != r.status;
+      return changed.hasOnly(['status', 'statusTimes', 'statusReason', 'estimate', 'delayMessage',
+                              'operatorNote', 'paymentStatus', 'stockDeducted', 'updatedAt'])
+        && d.updatedAt == request.time
+        && d.paymentStatus in ['pending', 'paid']
+        && isStr(d.get('statusReason', ''), 0, 200)
+        && isStr(d.get('estimate', ''), 0, 80)
+        && isStr(d.get('delayMessage', ''), 0, 200)
+        && isStr(d.get('operatorNote', ''), 0, 300)
+        && (
+          (!statusChanged && !changed.hasAny(['statusTimes']))
+          || (statusChanged
+              && validTransition(r.status, d.status, r.fulfilment)
+              && d.statusTimes.diff(r.statusTimes).affectedKeys().hasOnly([d.status])
+              && d.statusTimes[d.status] == request.time
+              && (!(d.status in ['rejected', 'cancelled']) || isStr(d.get('statusReason', ''), 3, 200)))
+        );
+    }
+
+    function stepIndex(s, f) {
+      return f == 'delivery'
+        ? {'submitted': 0, 'accepted': 1, 'preparing': 2, 'ready_for_delivery': 3,
+           'out_for_delivery': 4, 'delivered': 5}.get(s, -1)
+        : {'submitted': 0, 'accepted': 1, 'preparing': 2, 'ready_for_pickup': 3,
+           'collected': 4}.get(s, -1);
+    }
+
+    function validTransition(from, to, f) {
+      return !(from in ['delivered', 'collected', 'rejected', 'cancelled'])
+        && (
+          (to == 'rejected' && from == 'submitted')
+          || to == 'cancelled'
+          || (stepIndex(from, f) >= 0 && stepIndex(to, f) > stepIndex(from, f))
+        );
+    }
+
+    // Everything else is denied.
+  }
+}
