@@ -156,4 +156,11 @@ void main() {
       expect(CsvBuilder.escape('=1+1'), "'=1+1");
     });
   });
+
+  group('Status labels (storyboard Fig. 10, Fig. 25)', () {
+    test('a newly placed order is shown as "New"', () {
+      expect(OrderStatus.submitted.label, 'New');
+      expect(OrderStatus.submitted.id, 'submitted'); // stored value unchanged
+    });
+  });
 }

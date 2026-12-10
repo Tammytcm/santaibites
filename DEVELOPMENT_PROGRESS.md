@@ -70,6 +70,22 @@ README, installation (Windows and macOS), Firebase setup, deployment,
 troubleshooting, testing checklist, traceability matrix, usability
 evaluation materials, known limitations, maintenance, design decisions.
 
+## Phase 7: Assumptions confirmed by the team (11 Dec 2026)
+
+- A1 (IA "Order Cancelation" = confirmation step), A3 ("Drinks" category) and
+  A4 (preview switch kept): **kept as built**.
+- A2: the status of a newly placed order is now **shown as "New"** (customer and
+  admin), matching storyboard Fig. 10 and Fig. 25. The stored value is still
+  `submitted`, so existing orders and security rules are unaffected. The
+  confirmation-page time row was renamed from "Submitted" to "Order placed".
+- Checks after the change (demo mode, Chromium, local emulators):
+  - `flutter analyze`: 0 issues;
+  - `flutter test`: 17/17, including a new test for the label;
+  - a new order shows "New" on the confirmation page, My order (badge and
+    timeline) and Admin → Orders, with no "Submitted" status label left.
+- The live site (santai-bites.web.app) shows the new label only after it is
+  rebuilt and redeployed.
+
 ## Not done yet / next steps
 
 1. **Connected mode on a real Firebase project.** Steps are documented, but

@@ -27,7 +27,7 @@ connected mode after deployment, and on real phones. Use the empty columns.
 | T-06 | FR-05 | Product page: increase quantity to 2, add to cart | Cart shows 2 × item; correct line total | **PASS** (2 × Loaded Curly Fries = RM 12.00 saved) | | |
 | T-07 | NF-06 | Add item, refresh the cart page | Cart still contains the item | **PASS** | | |
 | T-08 | FR-05 | Checkout: press Place order with empty fields; enter an invalid phone | Field errors ("Please enter your name.", "Enter a Malaysian mobile number…"); nothing sent | **PASS** | | |
-| T-09 | FR-04, FR-05, FR-06 | Delivery order, cash on delivery: 2 × Spicy Chicken + 1 × Original Lokching | Confirmation with SB-reference, "Submitted"; total RM 5.00 + 1.00 + 2.00 fee = RM 8.00; cart emptied | **PASS** (SB-1025, RM 8.00) | | |
+| T-09 | FR-04, FR-05, FR-06 | Delivery order, cash on delivery: 2 × Spicy Chicken + 1 × Original Lokching | Confirmation with SB-reference, "Submitted" (label renamed to "New" on 11 Dec 2026, see A2); total RM 5.00 + 1.00 + 2.00 fee = RM 8.00; cart emptied | **PASS** (SB-1025, RM 8.00) | | |
 | T-10 | FR-04 | Choose Self-pickup at checkout | No delivery fee; "Cash on pickup" offered; "Cash on delivery" hidden | **PASS** | | |
 | T-11 | — | Brand-new database without the order counter: customer checks out; operator then saves Settings; customer retries | First: "The ordering system is not set up yet…". After saving settings, order succeeds as SB-1001 | **PASS** | | |
 | T-12 | NF-06 | Triple-click Place order rapidly | Exactly one order created | **PASS** (3 of 3 runs) | | |

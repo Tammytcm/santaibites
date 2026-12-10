@@ -127,7 +127,7 @@ class OrderTimeline extends StatelessWidget {
     final steps = <_Step>[
       for (var i = 0; i < track.length; i++)
         _Step(
-          title: track[i] == OrderStatus.submitted ? 'Submitted' : track[i].label,
+          title: track[i].label,
           done: i <= reached,
           isCurrent: !ended && i == reached,
           time: order.statusTimes[track[i].id],
