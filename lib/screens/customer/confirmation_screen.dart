@@ -113,7 +113,7 @@ class _RecordedDetails extends StatelessWidget {
         ),
         if (o.orderNote.isNotEmpty) InfoRow(label: 'Instructions', value: o.orderNote),
         InfoRow(label: 'Payment', value: '${o.paymentMethod.label} · ${o.paymentStatus.label}'),
-        InfoRow(label: 'Submitted', value: MyTime.friendly(o.createdAt)),
+        InfoRow(label: 'Order placed', value: MyTime.friendly(o.createdAt)),
         gap8,
         const Text('Something wrong? Contact Santai Bites on WhatsApp with your order reference.',
             style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),

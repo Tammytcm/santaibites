@@ -86,10 +86,10 @@ handles each. Please confirm or correct them with the team and client.
 
 | # | Proposal text / figure | Interpretation in the prototype |
 |---|---|---|
-| A1 | Information architecture (Fig. 28) lists "Order Cancelation" on the customer side | Treated as the **order confirmation / status** step. Customers cannot cancel in the app; they message the business on WhatsApp (the current process), and the operator cancels with a reason |
-| A2 | Storyboard uses the status "New" | Stored as `submitted`. Operators see these orders under **New orders** (dashboard, "New" filter); the status badge reads **Submitted** for both sides |
-| A3 | §1 names categories "Lokching, Potato and Mojiito" | Category IDs `lokching`, `potato`, `drinks`; drinks shown as **Drinks** (mojitos are items in it). "Mojiito" is treated as a typo |
-| A4 | Storyboard shows a "Customer site / Admin portal" switch | Kept for prototype testing; can be hidden (`SHOW_PREVIEW_SWITCH=false`) |
+| A1 | Information architecture (Fig. 28) lists "Order Cancelation" on the customer side | Treated as the **order confirmation / status** step. Customers cannot cancel in the app; they message the business on WhatsApp (the current process), and the operator cancels with a reason. The box lists order reference, recorded items, customer, delivery and payment details and "Order Confirmation Status", i.e. confirmation content. *Confirmed by the team on 11 Dec 2026.* |
+| A2 | Storyboard uses the status "New" (Fig. 10, Fig. 25) | Stored as `submitted`; **shown as "New"** on both the customer and admin side, matching the storyboard. *Confirmed by the team on 11 Dec 2026.* |
+| A3 | §1 names categories "Lokching, Potato and Mojiito" | Category IDs `lokching`, `potato`, `drinks`; drinks shown as **Drinks** (mojitos are items in it). "Mojiito" is treated as a typo; the storyboard itself uses "Drinks" (Fig. 19 tagline, Fig. 20 tabs). *Confirmed by the team on 11 Dec 2026.* |
+| A4 | Storyboard shows a "Customer site / Admin portal" switch | Kept for prototype testing; can be hidden (`SHOW_PREVIEW_SWITCH=false`) *Confirmed by the team on 11 Dec 2026.* |
 | A5 | Payment: no gateway (FR-16 Won't Have) | Cash on delivery, cash on pickup, DuitNow / bank transfer (details sent by WhatsApp). Operator records Paid / Pending |
 | A6 | No customer accounts mentioned; NF-03 asks for minimal steps | Guest ordering through anonymous sign-in; orders tied to the browser |
 | A7 | Runner role appears in the workflow but no runner interface is specified | No runner portal; the operator shares a prepared WhatsApp message with the runner (sent by a person, never automatically) |

@@ -80,7 +80,7 @@ class HelpScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: Column(children: const [
           _Faq('Is my order accepted as soon as I submit it?',
-              'No. "Submitted" means we received it. It becomes "Accepted" when the Santai Bites team confirms it. You can see this on My order.'),
+              'No. "New" means we received it. It becomes "Accepted" when the Santai Bites team confirms it. You can see this on My order.'),
           _Faq('How do I know when my food will arrive?',
               'Open My order. The current estimate and any delay message from the team are shown there and update automatically.'),
           _Faq('Can I change or cancel my order?',

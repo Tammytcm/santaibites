@@ -9,7 +9,8 @@ import 'fulfilment.dart';
 /// IMPORTANT: firestore.rules contains the same rules. If you change the
 /// transitions here, change them there too.
 enum OrderStatus {
-  submitted('submitted', 'Submitted', 'Order received – waiting for Santai Bites to accept it.'),
+  // Shown as "New" to match the storyboard (Fig. 10, Fig. 25); stored as 'submitted'.
+  submitted('submitted', 'New', 'Order received – waiting for Santai Bites to accept it.'),
   accepted('accepted', 'Accepted', 'Santai Bites has accepted your order.'),
   preparing('preparing', 'Preparing', 'Your food is being prepared.'),
   readyForDelivery('ready_for_delivery', 'Ready for delivery', 'Packed and waiting for a runner.'),

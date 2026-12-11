@@ -106,7 +106,7 @@ class OrderTrackingBody extends StatelessWidget {
       if (o.status == OrderStatus.submitted) ...[
         gap12,
         const NoticeBox(
-          message: 'Submitted means we have RECEIVED your order. It becomes "Accepted" when Santai Bites confirms it.',
+          message: '"New" means we have RECEIVED your order. It becomes "Accepted" when Santai Bites confirms it.',
         ),
       ],
       gap12,
