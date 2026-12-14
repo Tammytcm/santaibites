@@ -86,13 +86,25 @@ evaluation materials, known limitations, maintenance, design decisions.
 - The live site (santai-bites.web.app) shows the new label only after it is
   rebuilt and redeployed.
 
+## Connected mode and deployment (11–15 Dec 2026, done by Qil)
+
+- Connected to the real Firebase project `santai-bites` (Spark plan):
+  Anonymous + Email/Password sign-in, operator document in `operators/`,
+  `firestore.rules` and indexes deployed, demo data loaded with
+  "These are demo settings" on.
+- Live site: <https://santai-bites.web.app> (redeployed after PR #2, so the
+  first status reads "New").
+- `lib/firebase_options.dart` and `.firebaserc` committed in PR #3.
+- Post-deployment checks on a Samsung Galaxy S24 Ultra: see
+  `docs/TESTING_CHECKLIST.md`, section "Post-deployment checks" (reported by Qil).
+
 ## Not done yet / next steps
 
-1. **Connected mode on a real Firebase project.** Steps are documented, but
-   they were not run here, because no project credentials were used. After
-   your first deployment, follow `docs/DEPLOYMENT.md` §3.
-2. **Real product photos and confirmed business details** (prices, contact
-   numbers) from the team.
-3. **Phase 4 usability testing** with customers and operators, using
-   `docs/USABILITY_EVALUATION.md`, then revise the prototype based on findings.
-4. Testing on real phones (Android Chrome, iOS Safari).
+1. **Phase 4 usability testing** by the instrument team with real end users,
+   using `docs/USABILITY_EVALUATION.md`. Report findings only and list problems
+   as recommendations (no version 2, per the lecturer).
+2. Remaining T-01 to T-24 rows in connected mode and on real phones; iOS Safari
+   and Firefox.
+3. Optional: real product photos in `assets/images/menu/` (own or licensed).
+   Menu, prices and contact details stay **fictional demo data**, because
+   Santai Bites has stopped operating.

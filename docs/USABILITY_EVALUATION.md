@@ -9,11 +9,22 @@ prioritised by severity and frequency.
 > Fill them in only with what you actually observe. Do not estimate or invent
 > participant data.
 
+> **Lecturer's instructions (added 15 Dec 2026). These override §7.4 where they differ.**
+> - Participants are **real end users** (e.g. UUM students), **not** members of our group.
+>   Group members may only act as facilitator or as the "other side" (§1).
+> - Every participant gets the **same, specific tasks** (e.g. "Add 2 Spicy Chicken
+>   Skewers to the cart", not "add an item to the cart").
+> - The **participant instructions and consent form** go in the report **appendix**.
+> - The usability report contains the **testing findings only**. No version 2 of the
+>   prototype is built; problems are listed as **recommendations**, ranked as in §8.
+> - Santai Bites has stopped operating, so the site keeps **fictional, labelled demo
+>   data**. Say in the report how far the client was involved.
+
 ---
 
 ## 1. Preparation checklist (facilitator)
 
-- [ ] Ethics/consent form approved by your lecturer, if your course requires one.
+- [ ] Consent form and participant instructions prepared (both go in the report appendix).
 - [ ] Prototype URL ready. Use demo mode or a deployed demo project with
       **demo data loaded**, never real customers' data.
 - [ ] Before **each** participant: Admin → Settings → **Load / reset demo
@@ -21,6 +32,12 @@ prioritised by severity and frequency.
   - business status Open;
   - Strawberry Mojito sold out;
   - 4 sample orders.
+
+  Note: the reset restores the demo menu, stock and the 4 sample orders, but it
+  does **not** delete orders placed by earlier participants, and order numbers
+  keep increasing. So do not use fixed order numbers in task cards (say "the
+  order you just placed"), and after each session cancel that participant's
+  order with the reason "Usability test".
 - [ ] Customer participants use a **phone** (NF-04). Operator participants
       use a laptop or tablet.
 - [ ] Each customer participant starts in a fresh browser session (private
@@ -142,11 +159,12 @@ Open questions (both roles):
 | 1 | **Cosmetic** | Noticed or commented on, with no effect on performance | "The badge colour is a bit pale" |
 
 **Priority = severity × frequency.** Frequency is the number of participants
-affected. Order fixes by priority. Any level-4 issue is fixed first
-regardless of frequency.
+affected. Rank the recommendations by priority. Any level-4 issue is listed
+first regardless of frequency. (No version 2 is built in this phase, per the
+lecturer's instruction.)
 
 ## 9. Problem log
 
-| ID | Task | Description of the problem (observed) | Theme (clarity / visibility / feedback / consistency / efficiency / error prevention) | Severity (1–4) | Participants affected (n/N) | Proposed change | Status |
+| ID | Task | Description of the problem (observed) | Theme (clarity / visibility / feedback / consistency / efficiency / error prevention) | Severity (1–4) | Participants affected (n/N) | Recommended change | Status (recommendation) |
 |---|---|---|---|---|---|---|---|
 | U-01 | | | | | | | |
