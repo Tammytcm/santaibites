@@ -15,7 +15,10 @@ with **Flutter Web** and **Firebase** (Authentication, Cloud Firestore, Hosting)
 > **Prototype notice.** The menu, prices, contact numbers and sample orders
 > shipped with the app are **fictional demonstration data** and are labelled
 > as such in the app. Replace them with the team's confirmed details before
-> any real use.
+> any real use. (Santai Bites has stopped operating, so for this course
+> project the data stays fictional and labelled.)
+>
+> **Live prototype:** <https://santai-bites.web.app> · admin: `/admin`
 
 ## Scope
 
