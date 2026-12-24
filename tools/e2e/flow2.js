@@ -12,7 +12,7 @@ async function addToCart(p, id, extra = 0) {
 }
 async function checkoutPickup(p, name, phone) {
   await go(p, '/checkout');
-  await tap(p, p.locator('[aria-label^="Self-pickup"]').first()); await settle(p, 500);
+  await tap(p, p.locator('[aria-label^="Pick up"]').first()); await settle(p, 500);
   const tb = p.getByRole('textbox');
   await typeInto(p, tb.nth(0), name); await typeInto(p, tb.nth(1), phone);
   await tap(p, p.locator('[aria-label^="Cash on pickup"]').first()); await settle(p, 400);

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/line_note.dart';
 import '../../state/cart_controller.dart';
 import '../../state/shop_data.dart';
 import '../../theme/app_colors.dart';
@@ -111,7 +112,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           hint: 'E.g. sambal on the side, less spicy',
           helper: 'Requests depend on preparation availability.',
           maxLines: 2,
-          maxLength: 120,
+          maxLength: LineNote.maxRequestLength,
         ),
         SectionCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -144,7 +145,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   void _add(BuildContext context) {
     final shop = context.read<ShopData>();
     final item = shop.item(widget.itemId)!;
-    final result = context.read<CartController>().add(item, _qty, note: _note.text);
+    final result = context.read<CartController>().add(item, _qty, note: LineNote(request: _note.text));
     switch (result) {
       case AddResult.added:
       case AddResult.limitReached:
@@ -157,8 +158,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             action: SnackBarAction(label: 'View cart', textColor: const Color(0xFFFFC9A8), onPressed: () => context.go('/cart')),
           ));
         context.go('/menu');
-      case AddResult.tooManyDifferentItems:
-        showMessage(context, 'Your cart already has the maximum number of different items. '
+      case AddResult.nothingAdded:
+        showMessage(context, 'Your cart already has the maximum of ${item.name}.', error: true);
+      case AddResult.tooManyLines:
+        showMessage(context, 'Your cart already has the maximum number of different lines. '
             'Increase quantities in the cart instead.', error: true);
       case AddResult.unavailable:
         showMessage(context, '${item.name} is sold out.', error: true);

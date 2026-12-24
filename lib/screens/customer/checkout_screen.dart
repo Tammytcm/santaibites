@@ -34,7 +34,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
-  Fulfilment? _fulfilment;
+  Fulfilment? _fulfilment; // starts with the choice in the cart
   PaymentMethod? _payment;
   bool _submitting = false;
   List<String> _problems = const [];
@@ -48,8 +48,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   /// Picks sensible defaults and drops choices that are no longer allowed.
-  void _normaliseChoices(BusinessSettings s) {
-    if (_fulfilment == null || !s.fulfilmentEnabled(_fulfilment!)) {
+  void _normaliseChoices(BusinessSettings s, Fulfilment inCart) {
+    _fulfilment = inCart;
+    if ( !s.fulfilmentEnabled(_fulfilment!)) {
       _fulfilment = s.deliveryEnabled ? Fulfilment.delivery : (s.pickupEnabled ? Fulfilment.pickup : null);
     }
     final options = _fulfilment == null ? const <PaymentMethod>[] : s.paymentOptionsFor(_fulfilment!);
@@ -77,7 +78,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ]);
     }
 
-    _normaliseChoices(s);
+    _normaliseChoices(s, cart.fulfilment);
     final f = _fulfilment;
     final totals = OrderTotals.of(cart.lines, deliveryFeeSen: f == null ? 0 : s.feeFor(f));
     final paymentOptions = f == null ? const <PaymentMethod>[] : s.paymentOptionsFor(f);
@@ -110,16 +111,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   icon: Icons.delivery_dining,
                   title: 'Delivery',
                   subtitle: s.deliveryEnabled ? 'Fee ${Money.format(s.deliveryFeeSen)}' : 'Not available now',
-                  onChanged: (v) => setState(() => _fulfilment = v),
+                  onChanged: (v) => cart.fulfilment = v,
                 ),
                 ChoiceCard<Fulfilment>(
                   value: Fulfilment.pickup,
                   groupValue: f,
                   enabled: s.pickupEnabled && !_submitting,
                   icon: Icons.storefront_outlined,
-                  title: 'Self-pickup',
+                  title: 'Pick up',
                   subtitle: s.pickupEnabled ? 'No fee' : 'Not available now',
-                  onChanged: (v) => setState(() => _fulfilment = v),
+                  onChanged: (v) => cart.fulfilment = v,
                 ),
               ]),
               gap8,
@@ -201,7 +202,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               for (final l in cart.lines) ...[
                 InfoRow(label: '${l.qty} × ${l.name}', value: Money.format(l.lineTotalSen)),
                 if (l.note.isNotEmpty)
-                  Text('Note: ${l.note}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
+                  Text('Note: ${l.lineNote.text}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
               ],
               if (cart.orderNote.trim().isNotEmpty)
                 InfoRow(label: 'Order instructions', value: cart.orderNote.trim()),

@@ -16,7 +16,7 @@ enum OrderStatus {
   readyForDelivery('ready_for_delivery', 'Ready for delivery', 'Packed and waiting for a runner.'),
   outForDelivery('out_for_delivery', 'Out for delivery', 'A runner is on the way to you.'),
   delivered('delivered', 'Delivered', 'Order delivered. Enjoy!'),
-  readyForPickup('ready_for_pickup', 'Ready for pickup', 'Ready! Please collect it at the pickup point.'),
+  readyForPickup('ready_for_pickup', 'Ready for pick up', 'Ready! Please collect it at the pick up point.'),
   collected('collected', 'Collected', 'Order collected. Enjoy!'),
   rejected('rejected', 'Rejected', 'Santai Bites could not accept this order.'),
   cancelled('cancelled', 'Cancelled', 'This order was cancelled.');

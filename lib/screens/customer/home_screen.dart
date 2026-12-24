@@ -59,11 +59,11 @@ class HomeScreen extends StatelessWidget {
           icon: Icons.delivery_dining,
           label: 'Delivery',
           value: s.deliveryEnabled ? Money.format(s.deliveryFeeSen) : 'Not available now',
-          caption: s.deliveryEnabled ? s.serviceAreas : 'Self-pickup only at the moment',
+          caption: s.deliveryEnabled ? s.serviceAreas : 'Pick up only at the moment',
         ),
         _InfoTile(
           icon: Icons.storefront_outlined,
-          label: 'Self-pickup',
+          label: 'Pick up',
           value: s.pickupEnabled ? 'Free' : 'Not available now',
           caption: s.pickupEnabled ? s.pickupLocation : 'Delivery only at the moment',
         ),

@@ -18,6 +18,8 @@ class MenuItem {
     this.stock,
     this.sortOrder = 0,
     this.isDemo = false,
+    this.choices = const [],
+    this.ingredients = '',
   });
 
   final String id;
@@ -47,6 +49,10 @@ class MenuItem {
   final int? stock;
   final int sortOrder;
   final bool isDemo;
+
+  /// Texts a customer can pick, e.g. "No cheese" (at most 6, see LineNote).
+  final List<String> choices;
+  final String ingredients;
 
   bool get tracksStock => stock != null;
 
@@ -80,6 +86,9 @@ class MenuItem {
       stock: d['stock'] as int?,
       sortOrder: (d['sortOrder'] ?? 0) as int,
       isDemo: (d['isDemo'] ?? false) as bool,
+      // Older items do not have these two fields.
+      choices: ((d['choices'] ?? const []) as List).whereType<String>().toList(),
+      ingredients: (d['ingredients'] ?? '') as String,
     );
   }
 
@@ -97,6 +106,8 @@ class MenuItem {
         'stock': stock,
         'sortOrder': sortOrder,
         'isDemo': isDemo,
+        'choices': choices,
+        'ingredients': ingredients,
       };
 
   MenuItem copyWith({
@@ -111,6 +122,8 @@ class MenuItem {
     bool? featured,
     int? Function()? stock,
     int? sortOrder,
+    List<String>? choices,
+    String? ingredients,
   }) =>
       MenuItem(
         id: id,
@@ -126,5 +139,7 @@ class MenuItem {
         stock: stock != null ? stock() : this.stock,
         sortOrder: sortOrder ?? this.sortOrder,
         isDemo: isDemo,
+        choices: choices ?? this.choices,
+        ingredients: ingredients ?? this.ingredients,
       );
 }

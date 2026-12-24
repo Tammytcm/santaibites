@@ -160,7 +160,7 @@ class _DeliveryCardState extends State<_DeliveryCard> {
                   : () async {
                       if (next.isCompleted) {
                         final ok = await confirmAction(context,
-                            title: '$nextLabel?', message: '${o.ref} will be marked as ${next.label.toLowerCase()}.', confirmLabel: nextLabel);
+                            title: '$nextLabel?', message: '${o.ref} will be marked as ${next.label.toLowerCase()} and paid.', confirmLabel: nextLabel);
                         if (!ok) return;
                       }
                       await _do(() => repo.changeStatus(o, next), '${o.ref}: ${next.label}.');

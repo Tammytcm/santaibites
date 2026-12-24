@@ -167,7 +167,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Self-pickup available', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: const Text('Pick up available', style: TextStyle(fontWeight: FontWeight.w700)),
                 value: _pickupOn,
                 onChanged: (v) => setState(() => _pickupOn = v),
               ),

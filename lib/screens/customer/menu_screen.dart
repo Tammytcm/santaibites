@@ -24,14 +24,12 @@ class MenuScreen extends StatefulWidget {
 }
 
 class _MenuScreenState extends State<MenuScreen> {
-  MenuCategory? _category; // null = All
+  MenuCategory? _chosen; // null = All
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialCategory != null) {
-      _category = MenuCategory.values.where((c) => c.id == widget.initialCategory).firstOrNull;
-    }
+    if (widget.initialCategory != null) _chosen = MenuCategory.fromId(widget.initialCategory);
   }
 
   @override
@@ -40,7 +38,10 @@ class _MenuScreenState extends State<MenuScreen> {
     if (shop.loading) return const LoadingView(message: 'Loading menu…');
     if (shop.menuError != null) return ErrorView(message: shop.menuError!);
 
-    final items = shop.menu.where((m) => _category == null || m.category == _category).toList();
+    // Only categories with at least one visible item (shop.menu has only those).
+    final categories = MenuCategory.inUse(shop.menu.map((m) => m.category));
+    final category = categories.contains(_chosen) ? _chosen : null;
+    final items = shop.menu.where((m) => category == null || m.category == category).toList();
     return PageBody(children: [
       const PageHeader(
         eyebrow: 'Menu & prices',
@@ -52,15 +53,15 @@ class _MenuScreenState extends State<MenuScreen> {
         gap12,
       ],
       FilterPills<MenuCategory?>(
-        options: const [null, ...MenuCategory.values],
-        selected: _category,
+        options: [null, ...categories],
+        selected: category,
         labelOf: (c) => c?.label ?? 'All',
-        onSelected: (c) => setState(() => _category = c),
+        onSelected: (c) => setState(() => _chosen = c),
       ),
       gap12,
       Semantics(
         liveRegion: true,
-        child: Text('${items.length} ${items.length == 1 ? 'item' : 'items'}${_category != null ? ' in ${_category!.label}' : ''}',
+        child: Text('${items.length} ${items.length == 1 ? 'item' : 'items'}${category != null ? ' in ${category.label}' : ''}',
             style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
       ),
       gap8,

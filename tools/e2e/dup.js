@@ -6,7 +6,7 @@ const BASE = 'http://127.0.0.1:5000';
   const p = await open(c, BASE + '/menu/demo_original_lokching'); await settle(p, 2500);
   await tap(p, p.getByRole('button', { name: /Add to cart/ })); await settle(p, 1000);
   await p.goto(BASE + '/checkout'); await enableSemantics(p); await settle(p, 2500);
-  await tap(p, p.locator('[aria-label^="Self-pickup"]').first()); await settle(p, 500);
+  await tap(p, p.locator('[aria-label^="Pick up"]').first()); await settle(p, 500);
   const tb = p.getByRole('textbox');
   await typeInto(p, tb.nth(0), NAME); await typeInto(p, tb.nth(1), '0133333333');
   await tap(p, p.locator('[aria-label^="Cash on pickup"]').first()); await settle(p, 400);

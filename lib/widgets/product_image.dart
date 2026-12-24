@@ -72,11 +72,11 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colours = switch (category) {
-      MenuCategory.lokching => const [Color(0xFFF7B48A), Color(0xFFE05A2B)],
-      MenuCategory.potato => const [Color(0xFFFFD98A), Color(0xFFE8963A)],
-      MenuCategory.drinks => const [Color(0xFFBFE8C9), Color(0xFF4FAE78)],
-    };
+    final colours = category == MenuCategory.potato
+        ? const [Color(0xFFFFD98A), Color(0xFFE8963A)]
+        : category == MenuCategory.drinks
+            ? const [Color(0xFFBFE8C9), Color(0xFF4FAE78)]
+            : const [Color(0xFFF7B48A), Color(0xFFE05A2B)];
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: colours, begin: Alignment.topLeft, end: Alignment.bottomRight),

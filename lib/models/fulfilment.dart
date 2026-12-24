@@ -1,7 +1,7 @@
 /// How the customer receives the order.
 enum Fulfilment {
   delivery('delivery', 'Delivery'),
-  pickup('pickup', 'Self-pickup');
+  pickup('pickup', 'Pick up');
 
   const Fulfilment(this.id, this.label);
 

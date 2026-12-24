@@ -28,7 +28,7 @@ class WhatsApp {
       ..writeln('Customer: ${o.customerName}')
       ..writeln('Contact: ${o.customerPhone}')
       ..writeln(o.fulfilment.id == 'delivery' ? 'Deliver to: ${o.address}' : 'Pickup at: ${o.pickupLocation}')
-      ..writeln('Items: ${o.itemsSummary}')
+      ..writeln('Items: ${o.itemsDetail}')
       ..writeln('Collect: ${Money.format(o.totalSen)} (${o.paymentMethod.label} – ${o.paymentStatus.label})');
     if (o.orderNote.isNotEmpty) b.writeln('Note: ${o.orderNote}');
     return b.toString().trim();

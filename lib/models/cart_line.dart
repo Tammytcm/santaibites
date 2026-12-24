@@ -1,4 +1,6 @@
-/// One product in the shopping cart (stored in the browser, not in Firestore).
+import 'line_note.dart';
+
+/// One line in the shopping cart (stored in the browser, not in Firestore).
 class CartLine {
   const CartLine({
     required this.itemId,
@@ -18,12 +20,18 @@ class CartLine {
   final String name;
   final int unitPriceSen;
   final int qty;
+
+  /// Choices and request in one text (see LineNote). The same item with a
+  /// different note is a separate line.
   final String note;
   final String imageAsset;
   final String imageUrl;
   final String categoryId;
 
   int get lineTotalSen => unitPriceSen * qty;
+  LineNote get lineNote => LineNote.decode(note);
+
+  bool isSameLine(String itemId, String note) => this.itemId == itemId && this.note == note;
 
   CartLine copyWith({String? name, int? unitPriceSen, int? qty, String? note, String? imageAsset, String? imageUrl}) =>
       CartLine(

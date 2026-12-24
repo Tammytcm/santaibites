@@ -87,7 +87,7 @@ class OrderSummary extends StatelessWidget {
         if (showNotes && l.note.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text('Note: ${l.note}', style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted, fontStyle: FontStyle.italic)),
+            child: Text('Note: ${l.lineNote.text}', style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted, fontStyle: FontStyle.italic)),
           ),
       ],
       InfoRow(label: 'Subtotal', value: Money.format(order.subtotalSen)),

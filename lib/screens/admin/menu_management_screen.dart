@@ -30,19 +30,20 @@ class _MenuManagementScreenState extends State<MenuManagementScreen> {
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
     if (data.loading) return const LoadingView(message: 'Loading menu…');
+    final categories = MenuCategory.all(data.menu.map((m) => m.category));
     final items = data.menu.where((m) => _category == null || m.category == _category).toList();
     return PageBody(maxWidth: 1000, children: [
       const PageHeader(eyebrow: 'Admin portal', title: 'Menu management', subtitle: 'Maintain prices, stock availability and what customers can see.'),
       Row(children: [
         Expanded(
-          child: Text('${data.menu.length} menu items · ${MenuCategory.values.length} categories',
+          child: Text('${data.menu.length} menu items · ${categories.length} categories',
               style: const TextStyle(color: AppColors.textMuted)),
         ),
         FilledButton.icon(onPressed: () => context.go('/admin/menu/new'), icon: const Icon(Icons.add), label: const Text('Add item')),
       ]),
       gap12,
       FilterPills<MenuCategory?>(
-        options: const [null, ...MenuCategory.values],
+        options: [null, ...categories],
         selected: _category,
         labelOf: (c) => c?.label ?? 'All',
         onSelected: (c) => setState(() => _category = c),

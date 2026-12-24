@@ -8,8 +8,8 @@ import '../models/menu_item.dart';
 /// Fictional demonstration data (menu, settings and a few orders).
 ///
 /// SAFETY: everything created here has `isDemo: true`. "Reset demo data"
-/// only deletes documents with `isDemo == true`, and Firestore rules refuse
-/// to delete anything else – real menu items and real orders are never touched.
+/// only deletes documents with `isDemo == true`. Firestore rules also refuse to
+/// delete real orders. (Operators can delete a real menu item themselves.)
 class DemoDataService {
   DemoDataService(this._db);
   final FirebaseFirestore _db;
@@ -158,7 +158,7 @@ class DemoDataService {
         'paymentMethod': payment, 'paymentStatus': paymentStatus, 'status': status,
         'statusTimes': times, 'createdAt': times['submitted'], 'updatedAt': times.values.last,
         'estimate': estimate, 'delayMessage': '', 'operatorNote': '', 'statusReason': '',
-        'stockDeducted': false, 'isDemo': true,
+        'stockDeducted': times.containsKey('accepted'), 'isDemo': true,
       };
     }
 

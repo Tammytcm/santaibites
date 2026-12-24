@@ -100,6 +100,9 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
       stock: _stock.text.trim().isEmpty ? null : int.parse(_stock.text.trim()),
       sortOrder: int.tryParse(_sortOrder.text.trim()) ?? 0,
       isDemo: _original?.isDemo ?? false,
+      // No fields for these on this form yet: keep what is stored.
+      choices: _original?.choices ?? const [],
+      ingredients: _original?.ingredients ?? '',
     );
     setState(() => _saving = true);
     try {
@@ -165,7 +168,7 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
                   DropdownButtonFormField<MenuCategory>(
                     initialValue: _category,
                     isExpanded: true,
-                    items: [for (final c in MenuCategory.values) DropdownMenuItem(value: c, child: Text(c.label))],
+                    items: [for (final c in MenuCategory.all([...data.menu.map((m) => m.category), _category])) DropdownMenuItem(value: c, child: Text(c.label))],
                     onChanged: (v) => setState(() => _category = v ?? _category),
                   ),
                 ]),

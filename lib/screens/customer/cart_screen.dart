@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/cart_line.dart';
 import '../../models/menu_category.dart';
+import '../../services/order_repository.dart';
 import '../../state/cart_controller.dart';
 import '../../state/shop_data.dart';
 import '../../theme/app_colors.dart';
@@ -73,14 +74,7 @@ class _CartScreenState extends State<CartScreen> {
     }
 
     final menu = shop.menuById;
-    final problems = <String>[];
-    for (final l in cart.lines) {
-      final m = menu[l.itemId];
-      if (shop.menuLoaded && (m == null || !m.canOrder)) problems.add('${l.name} is sold out or unavailable – please remove it.');
-      if (m != null && m.stock != null && l.qty > m.stock! && m.canOrder) {
-        problems.add('Only ${m.stock} × ${m.name} left – please reduce the quantity.');
-      }
-    }
+    final problems = shop.menuLoaded ? OrderRepository.findItemProblems(cart.lines, menu) : const <String>[];
     final fee = s.deliveryEnabled ? s.deliveryFeeSen : 0;
     final totals = OrderTotals.of(cart.lines, deliveryFeeSen: fee);
     final canCheckout = problems.isEmpty && s.acceptsOrders;
@@ -101,7 +95,7 @@ class _CartScreenState extends State<CartScreen> {
         child: Column(children: [
           for (var i = 0; i < cart.lines.length; i++) ...[
             if (i > 0) const Divider(height: 20),
-            _CartRow(line: cart.lines[i], maxQty: menu[cart.lines[i].itemId]?.maxOrderQty ?? OrderLimits.maxQtyPerItem,
+            _CartRow(line: cart.lines[i], itemMax: menu[cart.lines[i].itemId]?.maxOrderQty ?? OrderLimits.maxQtyPerItem,
                 unavailable: shop.menuLoaded && !(menu[cart.lines[i].itemId]?.canOrder ?? false)),
           ],
         ]),
@@ -128,7 +122,7 @@ class _CartScreenState extends State<CartScreen> {
           InfoRow(label: 'Estimated total (with delivery)', value: Money.format(totals.totalSen), bold: true),
           const Align(
             alignment: Alignment.centerLeft,
-            child: Text('Choose delivery or self-pickup (no fee) at checkout.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            child: Text('Choose delivery or pick up (no fee) at checkout.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
           ),
         ]),
       ),
@@ -153,9 +147,11 @@ class _CartScreenState extends State<CartScreen> {
 }
 
 class _CartRow extends StatelessWidget {
-  const _CartRow({required this.line, required this.maxQty, required this.unavailable});
+  const _CartRow({required this.line, required this.itemMax, required this.unavailable});
   final CartLine line;
-  final int maxQty;
+
+  /// Largest total of this item over all its lines.
+  final int itemMax;
   final bool unavailable;
 
   @override
@@ -172,21 +168,21 @@ class _CartRow extends StatelessWidget {
           Text(line.name, style: const TextStyle(fontWeight: FontWeight.w800)),
           Text('${Money.format(line.unitPriceSen)} each', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
           if (line.note.isNotEmpty)
-            Text('Note: ${line.note}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
+            Text('Note: ${line.lineNote.text}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
           if (unavailable)
             const Text('Sold out – remove to continue', style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700, fontSize: 12.5)),
           const SizedBox(height: 6),
           Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             QuantityStepper(
               value: line.qty,
-              max: maxQty < 1 ? line.qty : maxQty,
+              max: cart.maxQtyFor(line, itemMax: itemMax),
               itemName: line.name,
-              onChanged: (v) => cart.setQty(line.itemId, v, max: maxQty < 1 ? line.qty : maxQty),
+              onChanged: (v) => cart.setQty(line, v, itemMax: itemMax),
             ),
             Text(Money.format(line.lineTotalSen), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
             TextButton(
               onPressed: () {
-                cart.remove(line.itemId);
+                cart.remove(line);
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(SnackBar(content: Text('${line.name} removed from your cart.')));

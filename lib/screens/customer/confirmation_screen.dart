@@ -98,7 +98,7 @@ class _RecordedDetails extends StatelessWidget {
         for (final l in o.lines) ...[
           InfoRow(label: '${l.qty} × ${l.name}', value: Money.format(l.lineTotalSen)),
           if (l.note.isNotEmpty)
-            Text('Note: ${l.note}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
+            Text('Note: ${l.lineNote.text}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
         ],
         InfoRow(label: 'Delivery fee', value: Money.format(o.deliveryFeeSen)),
         const Divider(height: 16),

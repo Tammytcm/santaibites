@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/business_settings.dart';
+import '../models/menu_category.dart';
 import '../models/menu_item.dart';
 import '../utils/firebase_errors.dart';
 
@@ -58,7 +59,7 @@ class ShopData extends ChangeNotifier {
   }
 
   static int _order(MenuItem a, MenuItem b) {
-    final c = a.category.index.compareTo(b.category.index);
+    final c = MenuCategory.compare(a.category, b.category);
     if (c != 0) return c;
     final s = a.sortOrder.compareTo(b.sortOrder);
     return s != 0 ? s : a.name.compareTo(b.name);

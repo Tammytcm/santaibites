@@ -46,7 +46,7 @@ class HelpScreen extends StatelessWidget {
           InfoRow(label: 'Typical preparation', value: s.prepTime),
           InfoRow(label: 'Delivery', value: s.deliveryEnabled ? 'Available · ${Money.format(s.deliveryFeeSen)}' : 'Not available now'),
           InfoRow(label: 'Delivery areas', value: s.serviceAreas),
-          InfoRow(label: 'Self-pickup', value: s.pickupEnabled ? 'Available · free' : 'Not available now'),
+          InfoRow(label: 'Pick up', value: s.pickupEnabled ? 'Available · free' : 'Not available now'),
           InfoRow(label: 'Pickup location', value: s.pickupLocation),
           gap4,
           const Text('The team confirms timing after reviewing your order. Estimates may change when it is busy – '

@@ -30,7 +30,7 @@ class CsvBuilder {
         o.customerPhone,
         o.fulfilment.label,
         o.fulfilment.id == 'delivery' ? o.address : o.pickupLocation,
-        o.itemsSummary,
+        o.itemsDetail,
         Money.plain(o.subtotalSen),
         Money.plain(o.deliveryFeeSen),
         Money.plain(o.totalSen),

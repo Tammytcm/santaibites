@@ -56,7 +56,7 @@ class OrderDetailScreen extends StatelessWidget {
     final left = [
       _StatusCard(key: ValueKey('status-${o.id}-${o.status.id}'), order: o),
       gap12,
-      _EstimateCard(key: ValueKey('est-${o.id}'), order: o),
+      _EstimateCard(key: ValueKey('est-${o.id}-${o.estimate}-${o.delayMessage}'), order: o),
       gap12,
       SectionCard(title: 'Status history', child: OrderTimeline(order: o)),
     ];
@@ -133,7 +133,7 @@ class _StatusCardState extends State<_StatusCard> {
     } else if (to.isFinal) {
       final ok = await confirmAction(context,
           title: 'Mark as ${to.label.toLowerCase()}?',
-          message: 'This completes ${o.ref}. Completed orders cannot be moved back.',
+          message: 'This completes ${o.ref}. Completed orders cannot be moved back. Payment is set to paid; you can correct it here.',
           confirmLabel: 'Mark ${to.label.toLowerCase()}');
       if (!ok) return;
     }
@@ -227,8 +227,10 @@ class _StatusCardState extends State<_StatusCard> {
             ),
           ),
           if (o.stockDeducted)
-            const Text('Stock for this order was deducted when it was accepted (it is restored if cancelled).',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            Text(o.status == OrderStatus.accepted
+                ? 'Stock was taken when the order was accepted. It goes back if you cancel now.'
+                : 'The food is already being made, so the stock will not go back if you cancel.',
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
         ],
       ]),
     );
