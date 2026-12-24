@@ -15,6 +15,8 @@ class ProductImage extends StatelessWidget {
     this.imageUrl = '',
     this.size,
     this.aspectRatio,
+    this.height,
+    this.fill = false,
     this.radius = 8,
     this.greyedOut = false,
   });
@@ -27,6 +29,12 @@ class ProductImage extends StatelessWidget {
   /// Square size (thumbnails). Use [aspectRatio] for full-width images.
   final double? size;
   final double? aspectRatio;
+
+  /// Full width with this height (cards).
+  final double? height;
+
+  /// Always fill the box, also for drinks (small photos).
+  final bool fill;
   final double radius;
   final bool greyedOut;
 
@@ -34,7 +42,7 @@ class ProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget placeholder() => _Placeholder(compact: (size ?? 200) < 100);
     // Show the whole cup of a drink; other photos fill the box.
-    final fit = category == MenuCategory.drinks ? BoxFit.contain : BoxFit.cover;
+    final fit = category == MenuCategory.drinks && !fill ? BoxFit.contain : BoxFit.cover;
 
     Widget img;
     if (imageAsset.isNotEmpty) {
@@ -65,6 +73,7 @@ class ProductImage extends StatelessWidget {
     final clipped = ClipRRect(borderRadius: BorderRadius.circular(radius), child: ColoredBox(color: AppColors.photoBackground, child: img));
     final labelled = Semantics(image: true, label: 'Photo of $name', child: clipped);
     if (size != null) return SizedBox(width: size, height: size, child: labelled);
+    if (height != null) return SizedBox(width: double.infinity, height: height, child: labelled);
     return AspectRatio(aspectRatio: aspectRatio ?? 16 / 9, child: labelled);
   }
 }

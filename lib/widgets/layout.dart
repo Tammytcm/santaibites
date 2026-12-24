@@ -20,8 +20,10 @@ class PageFooter extends InheritedWidget {
 
 /// Centres page content and limits its width (mobile-first, readable on desktop).
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.children, this.maxWidth = AppSpacing.customerMaxWidth});
+  const PageBody({super.key, required this.children, this.maxWidth = AppSpacing.customerMaxWidth, this.top = 20});
 
+  /// Space above the content (customer pages).
+  final double top;
   final List<Widget> children;
   final double maxWidth;
 
@@ -35,7 +37,7 @@ class PageBody extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(pad, iPadAdmin ? 28 : 20, pad, 32),
+            padding: EdgeInsets.fromLTRB(pad, iPadAdmin ? 28 : top, pad, 32),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ...children,
               if (footer != null) ...[

@@ -13,6 +13,9 @@ enum PaymentMethod {
   static PaymentMethod fromId(String? id) =>
       PaymentMethod.values.firstWhere((p) => p.id == id, orElse: () => PaymentMethod.cashOnDelivery);
 
+  /// Short name on the customer pages.
+  String get customerLabel => this == duitNow ? 'DuitNow QR' : 'Cash';
+
   /// Cash on delivery only makes sense for delivery, cash on pickup only for pickup.
   bool supports(Fulfilment f) => switch (this) {
         PaymentMethod.cashOnDelivery => f == Fulfilment.delivery,

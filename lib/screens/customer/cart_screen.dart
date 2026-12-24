@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/cart_line.dart';
+import '../../models/fulfilment.dart';
 import '../../models/menu_category.dart';
 import '../../services/order_repository.dart';
 import '../../state/cart_controller.dart';
@@ -11,12 +12,11 @@ import '../../theme/app_colors.dart';
 import '../../utils/money.dart';
 import '../../utils/order_calculator.dart';
 import '../../widgets/business_status_panel.dart';
-import '../../widgets/inputs.dart';
+import '../../widgets/customer_ui.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/product_image.dart';
-import '../../widgets/states.dart';
 
-/// Shopping cart (Figure 22) – FR-01, FR-04, FR-05.
+/// Shopping cart – FR-01, FR-04, FR-05.
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
 
@@ -60,88 +60,70 @@ class _CartScreenState extends State<CartScreen> {
     final cart = context.watch<CartController>();
     final shop = context.watch<ShopData>();
     final s = shop.settings;
-
-    if (cart.isEmpty) {
-      return PageBody(children: [
-        const PageHeader(eyebrow: 'Your order', title: 'Your shopping cart'),
-        EmptyView(
-          icon: Icons.shopping_bag_outlined,
-          title: 'Your cart is empty',
-          message: 'Browse the menu and choose something tasty.',
-          action: FilledButton(onPressed: () => context.go('/menu'), child: const Text('Browse menu')),
-        ),
-      ]);
-    }
-
     final menu = shop.menuById;
     final problems = shop.menuLoaded ? OrderRepository.findItemProblems(cart.lines, menu) : const <String>[];
-    final fee = s.deliveryEnabled ? s.deliveryFeeSen : 0;
+    final fulfilment = s.usableFulfilment(cart.fulfilment);
+    final fee = fulfilment == null ? 0 : s.feeFor(fulfilment);
     final totals = OrderTotals.of(cart.lines, deliveryFeeSen: fee);
-    final canCheckout = problems.isEmpty && s.acceptsOrders;
 
-    return PageBody(children: [
-      const PageHeader(eyebrow: 'Your order', title: 'Your shopping cart', subtitle: 'Check quantities and instructions before checkout.'),
-      if (_changes.isNotEmpty) ...[
-        NoticeBox(tone: NoticeTone.warning, title: 'Your cart was updated', message: _changes.join('\n')),
-        gap12,
-      ],
-      if (!s.acceptsOrders) ...[
-        BusinessStatusPanel(settings: s, compact: true),
-        gap12,
-      ],
-      SectionCard(
-        title: 'Selected items (${cart.itemCount})',
-        trailing: TextButton.icon(onPressed: () => context.go('/menu'), icon: const Icon(Icons.add, size: 18), label: const Text('Add more')),
-        child: Column(children: [
-          for (var i = 0; i < cart.lines.length; i++) ...[
-            if (i > 0) const Divider(height: 20),
-            _CartRow(line: cart.lines[i], itemMax: menu[cart.lines[i].itemId]?.maxOrderQty ?? OrderLimits.maxQtyPerItem,
-                unavailable: shop.menuLoaded && !(menu[cart.lines[i].itemId]?.canOrder ?? false)),
+    return CustomerPage(children: [
+      Row(children: [
+        const Expanded(child: PageTitle('Your cart')),
+        const SizedBox(width: 8),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+          ),
+          onPressed: () => context.go('/menu'),
+          child: const Text('Add more food'),
+        ),
+      ]),
+      if (cart.isEmpty)
+        const CustomerCard(children: [Text('Your cart is empty.')])
+      else ...[
+        if (shop.settingsLoaded && !s.acceptsOrders) BusinessStatusPanel(settings: s),
+        if (_changes.isNotEmpty)
+          NoticeBox(tone: NoticeTone.warning, title: 'Your cart was updated', message: _changes.join('\n')),
+        FulfilmentPicker(settings: s, selected: fulfilment, onChanged: (f) => cart.fulfilment = f),
+        CustomerCard(
+          gap: 0,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          children: [
+            for (final line in cart.lines) ...[
+              _CartRow(
+                line: line,
+                itemMax: menu[line.itemId]?.maxOrderQty ?? OrderLimits.maxQtyPerItem,
+                unavailable: shop.menuLoaded && !(menu[line.itemId]?.canOrder ?? false),
+              ),
+              const Divider(),
+            ],
+            const SizedBox(height: 14),
+            PriceRow('Food', Money.format(totals.subtotalSen)),
+            if (fulfilment == Fulfilment.delivery) ...[
+              const SizedBox(height: 8),
+              PriceRow('Delivery', fee == 0 ? 'Free' : Money.format(fee)),
+            ],
+            const SizedBox(height: 8),
+            PriceRow('Total', Money.format(totals.totalSen), total: true),
           ],
-        ]),
-      ),
-      gap12,
-      SectionCard(
-        title: 'Order instructions',
-        child: LabeledField(
-          label: 'Message for the kitchen (optional)',
+        ),
+        CustomerField(
+          label: 'Note for the whole order (optional)',
           controller: _note,
-          hint: 'E.g. please pack sauces separately',
-          maxLines: 3,
-          maxLength: 300,
+          hint: 'Example: please add a fork',
+          helper: 'Up to ${CartController.maxOrderNoteLength} letters.',
+          tall: true,
+          maxLength: CartController.maxOrderNoteLength,
           onChanged: (v) => cart.orderNote = v,
         ),
-      ),
-      gap12,
-      SectionCard(
-        title: 'Estimated total',
-        child: Column(children: [
-          InfoRow(label: 'Subtotal', value: Money.format(totals.subtotalSen)),
-          InfoRow(label: 'Delivery fee (delivery only)', value: s.deliveryEnabled ? Money.format(fee) : 'Not available'),
-          const Divider(height: 16),
-          InfoRow(label: 'Estimated total (with delivery)', value: Money.format(totals.totalSen), bold: true),
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Text('Choose delivery or pick up (no fee) at checkout.', style: TextStyle(color: AppColors.muted, fontSize: 14)),
-          ),
-        ]),
-      ),
-      gap16,
-      if (problems.isNotEmpty) ...[
-        NoticeBox(tone: NoticeTone.danger, title: 'Please fix your cart', message: problems.join('\n')),
-        gap12,
-      ],
-      FilledButton.icon(
-        onPressed: canCheckout ? () => context.go('/checkout') : null,
-        icon: const Icon(Icons.arrow_forward),
-        label: const Text('Proceed to checkout'),
-      ),
-      if (!s.acceptsOrders)
-        const Padding(
-          padding: EdgeInsets.only(top: 6),
-          child: Text('Checkout opens when Santai Bites is accepting orders.',
-              textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 14)),
+        if (problems.isNotEmpty)
+          NoticeBox(tone: NoticeTone.danger, title: 'Please fix your cart', message: problems.join('\n')),
+        FilledButton(
+          onPressed: problems.isEmpty && s.acceptsOrders ? () => context.go('/checkout') : null,
+          child: const Text('Go to checkout'),
         ),
+      ],
     ]);
   }
 }
@@ -157,41 +139,54 @@ class _CartRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cart = context.read<CartController>();
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      ProductImage(
-        name: line.name, category: MenuCategory.fromId(line.categoryId),
-        imageAsset: line.imageAsset, imageUrl: line.imageUrl, size: 60, greyedOut: unavailable,
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(line.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text('${Money.format(line.unitPriceSen)} each', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
-          if (line.note.isNotEmpty)
-            Text('Note: ${line.lineNote.text}', style: const TextStyle(color: AppColors.muted, fontSize: 14, fontStyle: FontStyle.italic)),
-          if (unavailable)
-            const Text('Sold out – remove to continue', style: TextStyle(color: AppColors.red, fontWeight: FontWeight.w600, fontSize: 14)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            QuantityStepper(
-              value: line.qty,
-              max: cart.maxQtyFor(line, itemMax: itemMax),
-              itemName: line.name,
-              onChanged: (v) => cart.setQty(line, v, itemMax: itemMax),
-            ),
-            Text(Money.format(line.lineTotalSen), style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600)),
-            TextButton(
-              onPressed: () {
-                cart.remove(line);
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(content: Text('${line.name} removed from your cart.')));
-              },
-              child: Text('Remove', semanticsLabel: 'Remove ${line.name}'),
-            ),
+    const strong = TextStyle(fontSize: 17, height: 1.25, fontWeight: FontWeight.w600, color: AppColors.darkGreen);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ProductImage(
+          name: line.name, category: MenuCategory.fromId(line.categoryId),
+          imageAsset: line.imageAsset, imageUrl: line.imageUrl, size: 72, radius: 10, fill: true, greyedOut: unavailable,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Text(line.name, style: strong)),
+              const SizedBox(width: 8),
+              Text(Money.format(line.lineTotalSen), style: strong),
+            ]),
+            if (line.note.isNotEmpty) ...[const SizedBox(height: 8), NoteText(line.lineNote, boxed: true)],
+            if (unavailable) ...[
+              const SizedBox(height: 8),
+              const Text('Sold out. Please remove it.', style: TextStyle(color: AppColors.red, fontWeight: FontWeight.w600)),
+            ],
+            const SizedBox(height: 8),
+            Row(children: [
+              // At 1, "−" removes the line, the same as "Remove".
+              SquareButton(
+                  icon: Icons.remove, label: 'Remove one ${line.name}', onPressed: () => cart.setQty(line, line.qty - 1, itemMax: itemMax)),
+              Semantics(
+                liveRegion: true,
+                label: 'Quantity ${line.qty}',
+                excludeSemantics: true,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Text('${line.qty}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                ),
+              ),
+              SquareButton(
+                icon: Icons.add,
+                label: 'Add one ${line.name}',
+                onPressed: line.qty < cart.maxQtyFor(line, itemMax: itemMax)
+                    ? () => cart.setQty(line, line.qty + 1, itemMax: itemMax)
+                    : null,
+              ),
+              const Spacer(),
+              LinkButton(label: 'Remove', semanticsLabel: 'Remove ${line.name}', onPressed: () => cart.remove(line)),
+            ]),
           ]),
-        ]),
-      ),
-    ]);
+        ),
+      ]),
+    );
   }
 }

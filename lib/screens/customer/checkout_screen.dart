@@ -15,11 +15,11 @@ import '../../utils/money.dart';
 import '../../utils/order_calculator.dart';
 import '../../utils/validators.dart';
 import '../../widgets/business_status_panel.dart';
-import '../../widgets/inputs.dart';
+import '../../widgets/customer_ui.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/states.dart';
 
-/// Checkout (Figure 23) – FR-04, FR-05, FR-06.
+/// Checkout – FR-04, FR-05, FR-06.
 /// Collects only what is needed, shows the full summary before submitting,
 /// validates input and prevents duplicate submissions.
 class CheckoutScreen extends StatefulWidget {
@@ -34,6 +34,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _phoneFocus = FocusNode();
+  final _addressFocus = FocusNode();
   Fulfilment? _fulfilment; // starts with the choice in the cart
   PaymentMethod? _payment;
   bool _submitting = false;
@@ -44,19 +47,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _name.dispose();
     _phone.dispose();
     _address.dispose();
+    _nameFocus.dispose();
+    _phoneFocus.dispose();
+    _addressFocus.dispose();
     super.dispose();
   }
 
-  /// Picks sensible defaults and drops choices that are no longer allowed.
+  /// Drops choices that are no longer allowed.
   void _normaliseChoices(BusinessSettings s, Fulfilment inCart) {
-    _fulfilment = inCart;
-    if ( !s.fulfilmentEnabled(_fulfilment!)) {
-      _fulfilment = s.deliveryEnabled ? Fulfilment.delivery : (s.pickupEnabled ? Fulfilment.pickup : null);
-    }
+    _fulfilment = s.usableFulfilment(inCart);
     final options = _fulfilment == null ? const <PaymentMethod>[] : s.paymentOptionsFor(_fulfilment!);
-    if (_payment == null || !options.contains(_payment)) {
-      _payment = options.isEmpty ? null : options.first;
-    }
+    if (!options.contains(_payment)) _payment = options.firstOrNull;
   }
 
   @override
@@ -67,180 +68,111 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (shop.loading) return const LoadingView();
 
     if (cart.isEmpty && !_submitting) {
-      return PageBody(children: [
-        const PageHeader(eyebrow: 'Order details', title: 'Checkout'),
-        EmptyView(
-          icon: Icons.shopping_bag_outlined,
-          title: 'Your cart is empty',
-          message: 'Add items from the menu before checking out.',
-          action: FilledButton(onPressed: () => context.go('/menu'), child: const Text('Browse menu')),
-        ),
+      return CustomerPage(backLabel: 'Back to cart', backPath: '/cart', children: [
+        const PageTitle('Checkout'),
+        const CustomerCard(children: [Text('Your cart is empty.')]),
+        FilledButton(onPressed: () => context.go('/menu'), child: const Text('See the menu')),
       ]);
     }
 
     _normaliseChoices(s, cart.fulfilment);
     final f = _fulfilment;
     final totals = OrderTotals.of(cart.lines, deliveryFeeSen: f == null ? 0 : s.feeFor(f));
-    final paymentOptions = f == null ? const <PaymentMethod>[] : s.paymentOptionsFor(f);
+    final payments = f == null ? const <PaymentMethod>[] : s.paymentOptionsFor(f);
 
-    return PageBody(children: [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: _submitting ? null : () => context.go('/cart'),
-          icon: const Icon(Icons.arrow_back, size: 18),
-          label: const Text('Back to cart'),
-        ),
-      ),
-      const PageHeader(eyebrow: 'Order details', title: 'Checkout', subtitle: 'Enter accurate details so the team can fulfil your order.'),
-      if (!s.acceptsOrders) ...[
-        BusinessStatusPanel(settings: s, compact: true),
-        gap12,
-      ],
-      Form(
-        key: _formKey,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SectionCard(
-            title: '1. How would you like to receive it?',
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              ResponsiveGrid(minItemWidth: 220, spacing: 10, children: [
-                ChoiceCard<Fulfilment>(
-                  value: Fulfilment.delivery,
-                  groupValue: f,
-                  enabled: s.deliveryEnabled && !_submitting,
-                  icon: Icons.delivery_dining,
-                  title: 'Delivery',
-                  subtitle: s.deliveryEnabled ? 'Fee ${Money.format(s.deliveryFeeSen)}' : 'Not available now',
-                  onChanged: (v) => cart.fulfilment = v,
-                ),
-                ChoiceCard<Fulfilment>(
-                  value: Fulfilment.pickup,
-                  groupValue: f,
-                  enabled: s.pickupEnabled && !_submitting,
-                  icon: Icons.storefront_outlined,
-                  title: 'Pick up',
-                  subtitle: s.pickupEnabled ? 'No fee' : 'Not available now',
-                  onChanged: (v) => cart.fulfilment = v,
-                ),
-              ]),
-              gap8,
-              Text(
-                f == Fulfilment.pickup
-                    ? 'Pickup at: ${s.pickupLocation}'
-                    : 'Delivery fee: ${Money.format(s.deliveryFeeSen)} · Areas: ${s.serviceAreas}',
-                style: const TextStyle(color: AppColors.muted, fontSize: 14),
-              ),
-            ]),
-          ),
-          gap12,
-          SectionCard(
-            title: '2. Customer information',
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              LabeledField(
-                label: 'Full name',
-                required: true,
-                controller: _name,
-                hint: 'Enter your name',
-                validator: Validators.name,
-                maxLength: 60,
-                autofillHints: const [AutofillHints.name],
-                textInputAction: TextInputAction.next,
-                enabled: !_submitting,
-              ),
-              LabeledField(
-                label: 'Contact number',
-                required: true,
-                controller: _phone,
-                hint: 'e.g. 012 345 6789',
-                helper: 'Used only by Santai Bites and the runner for this order.',
-                validator: Validators.phone,
-                keyboardType: TextInputType.phone,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                textInputAction: TextInputAction.next,
-                maxLength: 16,
-                enabled: !_submitting,
-              ),
-              if (f == Fulfilment.delivery)
-                LabeledField(
-                  label: 'Delivery address / DPP',
-                  required: true,
-                  controller: _address,
-                  hint: 'Hostel, block and room / delivery landmark',
-                  validator: Validators.address,
-                  maxLines: 3,
-                  maxLength: 200,
-                  enabled: !_submitting,
-                ),
-            ]),
-          ),
-          gap12,
-          SectionCard(
-            title: '3. Payment method',
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (paymentOptions.isEmpty)
-                const NoticeBox(tone: NoticeTone.warning, message: 'No payment method is available for this option. Please choose another option or contact Santai Bites.')
-              else
-                for (final m in paymentOptions) ...[
-                  ChoiceCard<PaymentMethod>(
-                    value: m,
-                    groupValue: _payment,
-                    enabled: !_submitting,
-                    title: m.label,
-                    subtitle: m == PaymentMethod.duitNow && s.duitNowDetails.isNotEmpty ? s.duitNowDetails : null,
-                    onChanged: (v) => setState(() => _payment = v),
-                  ),
-                  gap8,
-                ],
-              const Text('No online payment is taken here. Payment is recorded as pending until Santai Bites confirms it.',
-                  style: TextStyle(color: AppColors.muted, fontSize: 14)),
-            ]),
-          ),
-          gap12,
-          SectionCard(
-            title: '4. Review your order',
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (final l in cart.lines) ...[
-                InfoRow(label: '${l.qty} × ${l.name}', value: Money.format(l.lineTotalSen)),
-                if (l.note.isNotEmpty)
-                  Text('Note: ${l.lineNote.text}', style: const TextStyle(color: AppColors.muted, fontSize: 14, fontStyle: FontStyle.italic)),
-              ],
-              if (cart.orderNote.trim().isNotEmpty)
-                InfoRow(label: 'Order instructions', value: cart.orderNote.trim()),
-              const Divider(height: 16),
-              InfoRow(label: 'Receive by', value: f?.label ?? '–'),
-              InfoRow(label: 'Payment', value: _payment?.label ?? '–'),
-              InfoRow(label: 'Subtotal', value: Money.format(totals.subtotalSen)),
-              InfoRow(label: 'Delivery fee', value: Money.format(totals.deliveryFeeSen)),
-              const Divider(height: 16),
-              InfoRow(label: 'Total to pay', value: Money.format(totals.totalSen), bold: true),
-              gap8,
-              TextButton(onPressed: _submitting ? null : () => context.go('/cart'), child: const Text('Edit items in cart')),
-            ]),
-          ),
-          gap16,
-          if (_problems.isNotEmpty) ...[
-            NoticeBox(tone: NoticeTone.danger, title: 'Your order was not sent', message: _problems.join('\n')),
-            gap12,
-          ],
-          FilledButton.icon(
-            onPressed: _submitting || !s.acceptsOrders || f == null || _payment == null ? null : _submit,
-            icon: _submitting
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.check),
-            label: Text(_submitting ? 'Sending your order…' : 'Place order · ${Money.format(totals.totalSen)}'),
-          ),
-          gap8,
-          const Text('By placing the order you agree that Santai Bites may use your name, number and address only to fulfil this order.',
-              textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 14)),
+    return Form(
+      key: _formKey,
+      child: CustomerPage(backLabel: 'Back to cart', backPath: '/cart', children: [
+        const PageTitle('Checkout'),
+        if (!s.acceptsOrders) BusinessStatusPanel(settings: s),
+        CustomerCard(title: 'Delivery method', children: [
+          // The cart keeps the choice, so both pages always agree.
+          FulfilmentPicker(settings: s, selected: f, onChanged: _submitting ? null : (v) => cart.fulfilment = v),
+          if (f == Fulfilment.pickup && s.pickupLocation.isNotEmpty)
+            Text('Pick up at ${s.pickupLocation}.', style: const TextStyle(fontSize: 14, color: AppColors.muted)),
         ]),
-      ),
-    ]);
+        CustomerCard(title: 'Your details', children: [
+          CustomerField(
+            label: 'Name',
+            controller: _name,
+            focusNode: _nameFocus,
+            hint: 'Your name',
+            validator: Validators.name,
+            maxLength: 60,
+            autofillHints: const [AutofillHints.name],
+            enabled: !_submitting,
+          ),
+          CustomerField(
+            label: 'Phone number',
+            controller: _phone,
+            focusNode: _phoneFocus,
+            hint: '012 345 6789',
+            validator: Validators.phone,
+            keyboardType: TextInputType.phone,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            maxLength: 16,
+            enabled: !_submitting,
+          ),
+          if (f == Fulfilment.delivery)
+            CustomerField(
+              label: 'Delivery address',
+              controller: _address,
+              focusNode: _addressFocus,
+              hint: 'Hostel, block and room',
+              validator: Validators.address,
+              tall: true,
+              maxLength: 200,
+              enabled: !_submitting,
+            ),
+        ]),
+        CustomerCard(title: 'Payment', children: [
+          if (payments.isEmpty)
+            const Text('No payment method is available. Please message Santai Bites on WhatsApp.')
+          else
+            for (final m in payments)
+              OptionBox(
+                title: m.customerLabel,
+                subtitle: m != PaymentMethod.duitNow
+                    ? 'Pay when you get your food'
+                    : s.duitNowDetails.isNotEmpty
+                        ? s.duitNowDetails
+                        : 'We send the QR on WhatsApp after we accept your order',
+                selected: m == _payment,
+                onTap: _submitting ? null : () => setState(() => _payment = m),
+              ),
+        ]),
+        CustomerCard(title: 'Your order', children: [
+          for (final l in cart.lines) ItemRow(qty: l.qty, name: l.name, totalSen: l.lineTotalSen, note: l.lineNote),
+          if (f == Fulfilment.delivery)
+            PriceRow('Delivery', totals.deliveryFeeSen == 0 ? 'Free' : Money.format(totals.deliveryFeeSen)),
+          const Divider(),
+          PriceRow('Total', Money.format(totals.totalSen), total: true),
+        ]),
+        if (_problems.isNotEmpty)
+          NoticeBox(tone: NoticeTone.danger, title: 'Your order was not sent', message: _problems.join('\n')),
+        FilledButton(
+          onPressed: _submitting || !s.acceptsOrders || f == null || _payment == null ? null : _submit,
+          child: Text(_submitting ? 'Sending your order…' : 'Place order'),
+        ),
+      ]),
+    );
+  }
+
+  /// Goes to the first field with an error. The messages are next to the fields.
+  void _focusFirstError() {
+    if (Validators.name(_name.text) != null) {
+      _nameFocus.requestFocus();
+    } else if (Validators.phone(_phone.text) != null) {
+      _phoneFocus.requestFocus();
+    } else {
+      _addressFocus.requestFocus();
+    }
   }
 
   Future<void> _submit() async {
     setState(() => _problems = const []);
     if (!_formKey.currentState!.validate()) {
-      setState(() => _problems = const ['Please correct the highlighted fields above.']);
+      _focusFirstError();
       return;
     }
     final cart = context.read<CartController>();

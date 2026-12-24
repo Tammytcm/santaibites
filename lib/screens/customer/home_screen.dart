@@ -2,195 +2,151 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/business_status.dart';
+import '../../models/menu_category.dart';
 import '../../models/menu_item.dart';
 import '../../state/shop_data.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
 import '../../utils/money.dart';
-import '../../widgets/badges.dart';
-import '../../widgets/brand_logo.dart';
 import '../../widgets/business_status_panel.dart';
-import '../../widgets/layout.dart';
+import '../../widgets/customer_ui.dart';
 import '../../widgets/product_image.dart';
 import '../../widgets/states.dart';
 
-/// Customer Home (Figure 19) – FR-01, FR-02, FR-03, FR-04, FR-08.
+/// Customer Home – FR-01, FR-02, FR-03, FR-04, FR-08.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  static const _categoryPhotos = [
+    (MenuCategory.lokching, 'category_lokching.jpg', Alignment.center),
+    (MenuCategory.potato, 'category_potato.jpg', Alignment.center),
+    (MenuCategory.drinks, 'category_mojito.jpg', Alignment(-0.6, 0)),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopData>();
     if (shop.loading) return const LoadingView(message: 'Loading Santai Bites…');
-    if (shop.settingsError != null) {
-      return ErrorView(message: shop.settingsError!);
-    }
-    final s = shop.settings;
-    if (!s.exists) {
+    if (shop.settingsError != null) return ErrorView(message: shop.settingsError!);
+    if (!shop.settings.exists) {
       return const EmptyView(
         icon: Icons.storefront,
         title: 'Shop not set up yet',
         message: 'The operator needs to sign in to the admin portal and load or enter the business settings.',
       );
     }
-    final open = s.status == BusinessStatus.open;
+    final inUse = shop.menu.map((m) => m.category).toSet();
+    final photos = _categoryPhotos.where((c) => inUse.contains(c.$1)).toList();
 
-    return PageBody(children: [
-      PageHeader(
-        eyebrow: 'Welcome to ${s.businessName}',
-        title: 'Order something good.',
-        subtitle: s.aboutText.isNotEmpty ? s.aboutText : 'Freshly grilled lokching, potato snacks and cool drinks.',
-      ),
-      BusinessStatusPanel(settings: s),
-      gap16,
-      _Hero(open: open),
-      if (s.announcement.isNotEmpty) ...[
-        gap16,
-        NoticeBox(title: 'Notice', message: s.announcement, icon: Icons.campaign_outlined),
-      ],
-      gap16,
-      ResponsiveGrid(minItemWidth: 200, children: [
-        _InfoTile(
-          icon: Icons.timer_outlined,
-          label: 'Est. preparation',
-          value: s.prepTime.isEmpty ? 'Ask us' : s.prepTime,
-          caption: 'Updated by Santai Bites',
-        ),
-        _InfoTile(
-          icon: Icons.delivery_dining,
-          label: 'Delivery',
-          value: s.deliveryEnabled ? Money.format(s.deliveryFeeSen) : 'Not available now',
-          caption: s.deliveryEnabled ? s.serviceAreas : 'Pick up only at the moment',
-        ),
-        _InfoTile(
-          icon: Icons.storefront_outlined,
-          label: 'Pick up',
-          value: s.pickupEnabled ? 'Free' : 'Not available now',
-          caption: s.pickupEnabled ? s.pickupLocation : 'Delivery only at the moment',
-        ),
-      ]),
-      gap24,
-      Row(children: [
-        Expanded(child: Semantics(header: true, child: Text('Best sellers', style: Theme.of(context).textTheme.titleMedium))),
-        TextButton(onPressed: () => context.go('/menu'), child: const Text('View full menu')),
-      ]),
-      gap8,
+    return CustomerPage(children: [
+      BusinessStatusPanel(settings: shop.settings),
       if (shop.menu.isEmpty)
         const EmptyView(icon: Icons.restaurant_menu, title: 'Menu coming soon', message: 'No items are listed yet.')
       else
-        for (final m in shop.featured) ...[_FeaturedRow(item: m), gap8],
+        _Section(
+          title: 'Best sellers',
+          child: EqualGrid(children: [for (final m in shop.featured) _BestSeller(item: m)]),
+        ),
+      if (photos.isNotEmpty)
+        _Section(
+          title: 'Browse the menu',
+          child: EqualGrid(columns: 3, gap: 10, children: [
+            for (final (category, photo, alignment) in photos)
+              _CategoryPhoto(category: category, photo: photo, alignment: alignment),
+          ]),
+        ),
     ]);
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.open});
-  final bool open;
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child});
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.headlineSmall)),
+        const SizedBox(height: 12),
+        child,
+      ]);
+}
+
+class _BestSeller extends StatelessWidget {
+  const _BestSeller({required this.item});
+  final MenuItem item;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.sage,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.line),
-      ),
-      padding: const EdgeInsets.all(20),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('GHEDUP · UUM AREA',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
-            const SizedBox(height: 8),
-            const Text('Good food.\nGood times.',
-                style: TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w600, color: AppColors.text)),
-            const SizedBox(height: 8),
-            const Text('Skewers off the grill and easy favourites, made for your santai.',
-                style: TextStyle(color: AppColors.muted)),
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: () => context.go('/menu'),
-              icon: Icon(open ? Icons.arrow_forward : Icons.menu_book, size: 18),
-              label: Text(open ? 'Order now' : 'Browse menu'),
+    void open() => context.go('/menu/${item.id}');
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ExcludeSemantics(
+          child: GestureDetector(
+            onTap: open,
+            child: ProductImage(
+              name: item.name, category: item.category, imageAsset: item.imageAsset, imageUrl: item.imageUrl,
+              height: 160, radius: 0,
             ),
-            if (!open)
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
-                child: Text('Ordering is not available right now.', style: TextStyle(fontSize: 14, color: AppColors.muted)),
-              ),
-          ]),
+          ),
         ),
-        if (MediaQuery.sizeOf(context).width > 420) ...[
-          const SizedBox(width: 12),
-          const BrandLogo(width: 110),
-        ],
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(item.name,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.darkGreen)),
+              Text(Money.format(item.priceSen), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 8),
+              const Spacer(),
+              if (item.canOrder)
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(44, 44)),
+                  onPressed: open,
+                  child: Text('Order', semanticsLabel: 'Order ${item.name}'),
+                )
+              else
+                const SoldOutBox(),
+            ]),
+          ),
+        ),
       ]),
     );
   }
 }
 
-class _InfoTile extends StatelessWidget {
-  const _InfoTile({required this.icon, required this.label, required this.value, required this.caption});
-  final IconData icon;
-  final String label;
-  final String value;
-  final String caption;
+class _CategoryPhoto extends StatelessWidget {
+  const _CategoryPhoto({required this.category, required this.photo, required this.alignment});
+  final MenuCategory category;
+  final String photo;
+  final Alignment alignment;
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(icon, size: 16, color: AppColors.muted),
-            const SizedBox(width: 6),
-            Text(label, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
-          ]),
-          const SizedBox(height: 4),
-          Text(value, style: const TextStyle(color: AppColors.darkGreen, fontSize: 18, fontWeight: FontWeight.w600)),
-          if (caption.isNotEmpty)
-            Text(caption, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
-        ]),
-      ),
-    );
-  }
-}
-
-class _FeaturedRow extends StatelessWidget {
-  const _FeaturedRow({required this.item});
-  final MenuItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () => context.go('/menu/${item.id}'),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(children: [
-            ProductImage(
-              name: item.name, category: item.category, imageAsset: item.imageAsset, imageUrl: item.imageUrl,
-              size: 64, greyedOut: !item.canOrder,
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: '${category.label} menu',
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.radius),
+          onTap: () => context.go(Uri(path: '/menu', queryParameters: {'category': category.id}).toString()),
+          child: Column(children: [
+            Container(
+              height: 104,
+              width: double.infinity,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(color: AppColors.photoBackground, borderRadius: BorderRadius.circular(AppSpacing.radius)),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppSpacing.radius),
+                border: Border.all(color: AppColors.darkGreen, width: AppSpacing.border),
+              ),
+              child: Image.asset('assets/images/$photo', fit: BoxFit.cover, alignment: alignment),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                if (item.description.isNotEmpty) Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 14)),
-                const SizedBox(height: 4),
-                Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text(Money.format(item.priceSen), style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600)),
-                  AvailabilityBadge(item),
-                ]),
-              ]),
-            ),
-            const Icon(Icons.chevron_right, color: AppColors.muted),
+            const SizedBox(height: 6),
+            Text(category.label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.darkGreen)),
           ]),
         ),
-      ),
-    );
-  }
+      );
 }

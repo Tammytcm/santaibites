@@ -134,6 +134,16 @@ class Order {
 
   String get itemsSummary => lines.map((l) => '${l.qty} × ${l.name}').join(' · ');
 
+  /// "2 × Potato Spring, 2 × Blue Lemon Sparkle": one entry per item, also when
+  /// it is on more than one line.
+  String get itemsShort {
+    final totals = <String, int>{};
+    for (final l in lines) {
+      totals[l.name] = (totals[l.name] ?? 0) + l.qty;
+    }
+    return totals.entries.map((e) => '${e.value} × ${e.key}').join(', ');
+  }
+
   /// Like [itemsSummary], with the choices and requests (WhatsApp, CSV).
   String get itemsDetail => lines
       .map((l) => '${l.qty} × ${l.name}${l.lineNote.isEmpty ? '' : ' (${l.lineNote.text})'}')

@@ -197,7 +197,8 @@ class CustomerShell extends StatelessWidget {
             tabs: Padding(
               padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                for (final t in tabs) _TopTab(tab: t, active: t.matches(location)),
+                for (final t in tabs) // No tab is selected on the "Thank you" page.
+                  _TopTab(tab: t, active: t.matches(location) && !location.endsWith('/confirmation')),
               ]),
             ),
           ),

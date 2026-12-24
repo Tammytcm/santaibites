@@ -75,7 +75,7 @@ GoRouter buildRouter(OperatorSession operator) {
           GoRoute(path: '/cart', pageBuilder: (c, s) => page(s, const CartScreen())),
           GoRoute(path: '/checkout', pageBuilder: (c, s) => page(s, const CheckoutScreen())),
           GoRoute(path: '/my-order', pageBuilder: (c, s) => page(s, const MyOrderScreen())),
-          GoRoute(path: '/orders', pageBuilder: (c, s) => page(s, const OrderHistoryScreen())),
+          GoRoute(path: '/orders', redirect: (c, s) => '/my-order'),
           GoRoute(
             path: '/order/:orderId',
             pageBuilder: (c, s) => page(s, OrderTrackingScreen(orderId: s.pathParameters['orderId']!)),

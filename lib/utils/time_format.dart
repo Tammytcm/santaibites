@@ -32,6 +32,16 @@ class MyTime {
     return '${DateFormat('d MMM yyyy').format(local)}, $hm';
   }
 
+  /// "Today, 5:12 PM" or "20 December" (with the year if it is another year).
+  static String orderDay(DateTime? t, {DateTime? now}) {
+    if (t == null) return 'Just now';
+    final local = toMalaysia(t);
+    final today = toMalaysia(now ?? DateTime.now());
+    if (local.year != today.year) return DateFormat('d MMMM yyyy').format(local);
+    if (local.month != today.month || local.day != today.day) return DateFormat('d MMMM').format(local);
+    return 'Today, ${DateFormat('h:mm a').format(local)}';
+  }
+
   /// "2026-12-08 10:42" for CSV files.
   static String iso(DateTime? t) => t == null ? '' : DateFormat('yyyy-MM-dd HH:mm').format(toMalaysia(t));
 }

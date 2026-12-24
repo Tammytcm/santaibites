@@ -55,6 +55,12 @@ class CartController extends ChangeNotifier {
   /// Total quantity of an item over all its lines.
   int quantityOf(String itemId) => _lines.where((l) => l.itemId == itemId).fold(0, (s, l) => s + l.qty);
 
+  /// Quantity of one item without a choice or request (the menu cards).
+  CartLine? plainLineOf(String itemId) {
+    final i = _indexOf(itemId, '');
+    return i < 0 ? null : _lines[i];
+  }
+
   int _indexOf(String itemId, String note) => _lines.indexWhere((l) => l.isSameLine(itemId, note));
 
   /// Adds to the line with the same item AND the same note, or makes a new line.
@@ -123,9 +129,14 @@ class CartController extends ChangeNotifier {
     _changed();
   }
 
+  /// Longest note for the whole order.
+  static const maxOrderNoteLength = 80;
+
+  static String _cutNote(String v) => v.length <= maxOrderNoteLength ? v : v.substring(0, maxOrderNoteLength);
+
   set orderNote(String v) {
-    _orderNote = v;
-    _prefs.setString(_noteKey, v);
+    _orderNote = _cutNote(v);
+    _prefs.setString(_noteKey, _orderNote);
   }
 
   /// Updates names and prices from the live menu. Returns messages describing
@@ -187,7 +198,7 @@ class CartController extends ChangeNotifier {
     } catch (_) {
       _lines.clear(); // corrupted data: start with an empty cart
     }
-    _orderNote = _prefs.getString(_noteKey) ?? '';
+    _orderNote = _cutNote(_prefs.getString(_noteKey) ?? '');
     _fulfilment = Fulfilment.fromId(_prefs.getString(_fulfilmentKey));
     _pendingOrderId = _prefs.getString(_pendingKey);
   }

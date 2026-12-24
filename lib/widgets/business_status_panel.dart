@@ -2,57 +2,61 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/business_settings.dart';
 import '../models/business_status.dart';
+import '../models/fulfilment.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../utils/opening_hours.dart';
+import '../utils/money.dart';
+import 'customer_ui.dart';
 
-/// "We are open / Ordering paused / We are closed" box (FR-03).
-/// Always shows an icon + words, not only a coloured dot.
+/// Open / too busy / closed box (FR-03). Always an icon AND words.
 class BusinessStatusPanel extends StatelessWidget {
-  const BusinessStatusPanel({super.key, required this.settings, this.compact = false});
+  const BusinessStatusPanel({super.key, required this.settings});
   final BusinessSettings settings;
-  final bool compact;
+
+  /// "Delivery RM2, or pick up for free. Ready in about 15 to 25 minutes."
+  static String openText(BusinessSettings s) {
+    final fee = s.feeFor(Fulfilment.delivery);
+    final delivery = fee == 0 ? 'Free delivery' : 'Delivery ${Money.format(fee)}';
+    final ways = s.deliveryEnabled && s.pickupEnabled
+        ? '$delivery, or pick up for free.'
+        : s.deliveryEnabled
+            ? '$delivery.'
+            : 'Pick up for free.';
+    return s.prepTime.isEmpty ? ways : '$ways Ready in about ${s.prepTime}.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final s = settings.status;
-    final (colour, icon) = switch (s) {
-      BusinessStatus.open => (AppColors.darkGreen, Icons.check_circle),
-      BusinessStatus.paused => (AppColors.text, Icons.pause_circle),
-      BusinessStatus.closed => (AppColors.red, Icons.do_not_disturb_on),
-    };
-    final detail = s == BusinessStatus.open
-        ? 'Taking orders now${settings.prepTime.isNotEmpty ? ' · Typical prep ${settings.prepTime}' : ''}'
-        : s.customerMessage;
+    final status = settings.status;
+    final closing = OpeningHours.closingTime(settings.operatingHours);
+    final open = status == BusinessStatus.open;
+    final headline = open && closing != null ? '${status.headline} until $closing' : status.headline;
     return Semantics(
       liveRegion: true,
       container: true,
       child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.sage,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.line),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: colour, size: 24),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.headline, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: AppColors.text)),
-              const SizedBox(height: 2),
-              Text(detail, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
-              if (!compact && settings.operatingHours.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Row(children: [
-                  const Icon(Icons.schedule, size: 14, color: AppColors.muted),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text('Operating hours: ${settings.operatingHours}',
-                        style: const TextStyle(color: AppColors.muted, fontSize: 14)),
-                  ),
-                ]),
-              ],
-            ]),
-          ),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: AppColors.sage, borderRadius: BorderRadius.circular(AppSpacing.radius)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            switch (status) {
+              BusinessStatus.open => const TickCircle(),
+              BusinessStatus.paused => const Icon(Icons.pause_circle, size: 28, color: AppColors.text),
+              BusinessStatus.closed => const Icon(Icons.do_not_disturb_on, size: 28, color: AppColors.red),
+            },
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(headline,
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.darkGreen)),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Text(open ? openText(settings) : status.customerMessage),
+          if (settings.announcement.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(settings.announcement, style: const TextStyle(fontWeight: FontWeight.w600)),
+          ],
         ]),
       ),
     );

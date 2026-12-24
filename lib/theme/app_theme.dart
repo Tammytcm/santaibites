@@ -34,9 +34,9 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.paper,
     );
 
-    const heading = TextStyle(fontWeight: FontWeight.w600, color: AppColors.darkGreen, height: 1.3);
-    const title = TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w400, color: AppColors.darkGreen, height: 1.2);
-    const body = TextStyle(fontSize: 16, color: AppColors.text, height: 1.4);
+    const heading = TextStyle(fontWeight: FontWeight.w600, color: AppColors.darkGreen, height: 1.3, letterSpacing: 0);
+    const title = TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w400, color: AppColors.darkGreen, height: 1.2, letterSpacing: 0);
+    const body = TextStyle(fontSize: 16, color: AppColors.text, height: 1.4, letterSpacing: 0);
     final text = TextTheme(
       headlineMedium: title.copyWith(fontSize: 32),
       headlineSmall: title.copyWith(fontSize: 26),
@@ -46,12 +46,12 @@ class AppTheme {
       bodyLarge: body,
       bodyMedium: body,
       bodySmall: body.copyWith(fontSize: 14, color: AppColors.muted),
-      labelLarge: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-      labelMedium: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.text),
+      labelLarge: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 0),
+      labelMedium: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.text, letterSpacing: 0),
       labelSmall: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.muted, letterSpacing: 0),
     );
 
-    const button = TextStyle(fontFamily: bodyFont, fontSize: 16, fontWeight: FontWeight.w600);
+    const button = TextStyle(fontFamily: bodyFont, fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 0);
     final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm));
     const greenSide = BorderSide(color: AppColors.darkGreen, width: AppSpacing.border);
     const minSize = Size(AppSpacing.minTouch, 48);
