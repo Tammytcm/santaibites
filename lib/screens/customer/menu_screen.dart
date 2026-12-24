@@ -62,7 +62,7 @@ class _MenuScreenState extends State<MenuScreen> {
       Semantics(
         liveRegion: true,
         child: Text('${items.length} ${items.length == 1 ? 'item' : 'items'}${category != null ? ' in ${category.label}' : ''}',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            style: const TextStyle(color: AppColors.muted, fontSize: 14)),
       ),
       gap8,
       if (items.isEmpty)
@@ -98,13 +98,12 @@ class ProductRow extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(item.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textMuted)),
-            const SizedBox(height: 2),
-            Text(item.description, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: AppColors.muted)),
+            if (item.description.isNotEmpty) Text(item.description, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
             const SizedBox(height: 6),
             Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(Money.format(item.priceSen),
-                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 15)),
+                  style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600, fontSize: 15)),
               AvailabilityBadge(item),
             ]),
             const SizedBox(height: 8),
@@ -115,7 +114,7 @@ class ProductRow extends StatelessWidget {
                   )
                 : OutlinedButton(
                     onPressed: null,
-                    style: OutlinedButton.styleFrom(side: const BorderSide(color: AppColors.border)),
+                    style: OutlinedButton.styleFrom(side: const BorderSide(color: AppColors.line)),
                     child: Text('Sold out', semanticsLabel: '${item.name} is sold out'),
                   ),
           ]),

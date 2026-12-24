@@ -128,7 +128,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 f == Fulfilment.pickup
                     ? 'Pickup at: ${s.pickupLocation}'
                     : 'Delivery fee: ${Money.format(s.deliveryFeeSen)} · Areas: ${s.serviceAreas}',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5),
+                style: const TextStyle(color: AppColors.muted, fontSize: 14),
               ),
             ]),
           ),
@@ -192,7 +192,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   gap8,
                 ],
               const Text('No online payment is taken here. Payment is recorded as pending until Santai Bites confirms it.',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                  style: TextStyle(color: AppColors.muted, fontSize: 14)),
             ]),
           ),
           gap12,
@@ -202,7 +202,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               for (final l in cart.lines) ...[
                 InfoRow(label: '${l.qty} × ${l.name}', value: Money.format(l.lineTotalSen)),
                 if (l.note.isNotEmpty)
-                  Text('Note: ${l.lineNote.text}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
+                  Text('Note: ${l.lineNote.text}', style: const TextStyle(color: AppColors.muted, fontSize: 14, fontStyle: FontStyle.italic)),
               ],
               if (cart.orderNote.trim().isNotEmpty)
                 InfoRow(label: 'Order instructions', value: cart.orderNote.trim()),
@@ -231,7 +231,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
           gap8,
           const Text('By placing the order you agree that Santai Bites may use your name, number and address only to fulfil this order.',
-              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 14)),
         ]),
       ),
     ]);

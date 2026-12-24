@@ -17,10 +17,7 @@ flutter build web --release --no-web-resources-cdn
 - `--no-web-resources-cdn` puts Flutter's rendering engine (CanvasKit) inside
   the build instead of loading it from Google's CDN. The site then depends only
   on your own Hosting domain.
-- For a customer-only public launch without the storyboard's
-  "Customer site | Admin portal" switch, add
-  `--dart-define=SHOW_PREVIEW_SWITCH=false`. The admin portal is still
-  reachable at `/admin`.
+- Customers see no link to the admin site. Operators open `/admin`.
 
 The result is in `build/web/`.
 

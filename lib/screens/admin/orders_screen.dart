@@ -117,7 +117,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       Semantics(
         liveRegion: true,
         child: Text('${shown.length} ${shown.length == 1 ? 'order' : 'orders'} · Status changes sync to the customer page.',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            style: const TextStyle(color: AppColors.muted, fontSize: 14)),
       ),
       gap8,
       if (shown.isEmpty)

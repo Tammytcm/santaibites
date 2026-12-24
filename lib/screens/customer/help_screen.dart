@@ -22,7 +22,7 @@ class HelpScreen extends StatelessWidget {
     final shop = context.watch<ShopData>();
     if (shop.loading) return const LoadingView();
     final s = shop.settings;
-    const muted = TextStyle(color: AppColors.textMuted, height: 1.5);
+    const muted = TextStyle(color: AppColors.muted, height: 1.5);
 
     return PageBody(children: [
       const PageHeader(eyebrow: 'Customer support', title: 'Help & information', subtitle: 'Answers to common questions about ordering from Santai Bites.'),
@@ -50,7 +50,7 @@ class HelpScreen extends StatelessWidget {
           InfoRow(label: 'Pickup location', value: s.pickupLocation),
           gap4,
           const Text('The team confirms timing after reviewing your order. Estimates may change when it is busy – '
-              'any delay is shown on your order page.', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              'any delay is shown on your order page.', style: TextStyle(color: AppColors.muted, fontSize: 14)),
         ]),
       ),
       gap12,
@@ -68,10 +68,10 @@ class HelpScreen extends StatelessWidget {
               ]),
             ),
           if (s.acceptDuitNow && s.duitNowDetails.isNotEmpty)
-            Text(s.duitNowDetails, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            Text(s.duitNowDetails, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
           gap4,
           const Text('This website does not take online payments. Payment is recorded as pending until the business confirms receipt.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+              style: TextStyle(color: AppColors.muted, fontSize: 14)),
         ]),
       ),
       gap12,
@@ -108,7 +108,7 @@ class HelpScreen extends StatelessWidget {
       Text(
         '${s.businessName} · ${s.location}${s.contactNumber.isNotEmpty ? ' · ${s.contactNumber}' : ''}${s.email.isNotEmpty ? ' · ${s.email}' : ''}',
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5),
+        style: const TextStyle(color: AppColors.muted, fontSize: 14),
       ),
     ]);
   }
@@ -125,7 +125,7 @@ class _Faq extends StatelessWidget {
         childrenPadding: const EdgeInsets.only(bottom: 12),
         shape: const Border(),
         collapsedShape: const Border(),
-        title: Text(q, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
-        children: [Align(alignment: Alignment.centerLeft, child: Text(a, style: const TextStyle(color: AppColors.textMuted)))],
+        title: Text(q, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+        children: [Align(alignment: Alignment.centerLeft, child: Text(a, style: const TextStyle(color: AppColors.muted)))],
       );
 }

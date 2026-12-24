@@ -78,15 +78,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         ),
       ),
       gap16,
-      Text(item.category.label.toUpperCase(), style: Theme.of(context).textTheme.labelSmall),
+      Text(item.category.label, style: Theme.of(context).textTheme.labelSmall),
       gap4,
       Semantics(
         header: true,
-        child: Text(item.name, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+        child: Text(item.name, style: Theme.of(context).textTheme.headlineMedium),
       ),
-      Text(Money.format(item.priceSen), style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w800)),
+      Text(Money.format(item.priceSen), style: const TextStyle(color: AppColors.darkGreen, fontSize: 18, fontWeight: FontWeight.w600)),
+      if (item.description.isNotEmpty) ...[gap8, Text(item.description)],
       gap8,
-      Text(item.description, style: const TextStyle(color: AppColors.textMuted)),
+      Text('Ingredients: ${item.ingredients.isEmpty ? 'ask Santai Bites' : item.ingredients}',
+          style: const TextStyle(color: AppColors.muted)),
       gap8,
       Align(
         alignment: Alignment.centerLeft,
@@ -116,16 +118,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         ),
         SectionCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Quantity', style: TextStyle(fontWeight: FontWeight.w800)),
+            const Text('Quantity', style: TextStyle(fontWeight: FontWeight.w600)),
             gap8,
             if (maxQty == 0)
               Text('You already have the maximum ($inCart) of this item in your cart.',
-                  style: const TextStyle(color: AppColors.textMuted))
+                  style: const TextStyle(color: AppColors.muted))
             else
               Row(children: [
                 QuantityStepper(value: _qty, max: maxQty, itemName: item.name, onChanged: (v) => setState(() => _qty = v)),
                 const Spacer(),
-                if (inCart > 0) Text('$inCart already in cart', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                if (inCart > 0) Text('$inCart already in cart', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
               ]),
             const Divider(height: 24),
             InfoRow(label: 'Item subtotal', value: Money.format(item.priceSen * (maxQty == 0 ? 0 : _qty)), bold: true),
@@ -155,7 +157,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             content: Text(result == AddResult.added
                 ? '$_qty × ${item.name} added to your cart.'
                 : 'Added – quantity limited to ${item.maxOrderQty} for ${item.name}.'),
-            action: SnackBarAction(label: 'View cart', textColor: const Color(0xFFFFC9A8), onPressed: () => context.go('/cart')),
+            persist: false,
+            action: SnackBarAction(label: 'View cart', onPressed: () => context.go('/cart')),
           ));
         context.go('/menu');
       case AddResult.nothingAdded:

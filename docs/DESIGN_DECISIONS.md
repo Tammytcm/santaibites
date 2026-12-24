@@ -89,7 +89,7 @@ handles each. Please confirm or correct them with the team and client.
 | A1 | Information architecture (Fig. 28) lists "Order Cancelation" on the customer side | Treated as the **order confirmation / status** step. Customers cannot cancel in the app; they message the business on WhatsApp (the current process), and the operator cancels with a reason. The box lists order reference, recorded items, customer, delivery and payment details and "Order Confirmation Status", i.e. confirmation content. *Confirmed by the team on 11 Dec 2026.* |
 | A2 | Storyboard uses the status "New" (Fig. 10, Fig. 25) | Stored as `submitted`; **shown as "New"** on both the customer and admin side, matching the storyboard. *Confirmed by the team on 11 Dec 2026.* |
 | A3 | §1 names categories "Lokching, Potato and Mojiito" | Category IDs `lokching`, `potato`, `drinks`; drinks shown as **Drinks** (mojitos are items in it). "Mojiito" is treated as a typo; the storyboard itself uses "Drinks" (Fig. 19 tagline, Fig. 20 tabs). *Confirmed by the team on 11 Dec 2026.* |
-| A4 | Storyboard shows a "Customer site / Admin portal" switch | Kept for prototype testing; can be hidden (`SHOW_PREVIEW_SWITCH=false`) *Confirmed by the team on 11 Dec 2026.* |
+| A4 | Storyboard shows a "Customer site / Admin portal" switch | Removed in the redesign (24 Dec 2026). Operators open `/admin`. *(Before the redesign it was kept for prototype testing.)* |
 | A5 | Payment: no gateway (FR-16 Won't Have) | Cash on delivery, cash on pickup, DuitNow / bank transfer (details sent by WhatsApp). Operator records Paid / Pending |
 | A6 | No customer accounts mentioned; NF-03 asks for minimal steps | Guest ordering through anonymous sign-in; orders tied to the browser |
 | A7 | Runner role appears in the workflow but no runner interface is specified | No runner portal; the operator shares a prepared WhatsApp message with the runner (sent by a person, never automatically) |
@@ -101,4 +101,4 @@ handles each. Please confirm or correct them with the team and client.
 - Minimum touch target 44 × 44 px; form labels above fields; errors next to the field.
 - Semantic labels on icon buttons (e.g. "Increase quantity of Spicy Chicken Skewers").
 - Plain-language messages for every Firebase error (`lib/utils/firebase_errors.dart`).
-- The Inter font is bundled, so text renders the same on all devices without extra downloads.
+- The fonts (Berkshire Swash and Fredoka) are bundled, so text renders the same on all devices without extra downloads.

@@ -18,7 +18,7 @@ Future<bool> confirmAction(
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Go back')),
         FilledButton(
-          style: danger ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
+          style: danger ? FilledButton.styleFrom(backgroundColor: AppColors.red) : null,
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(confirmLabel),
         ),
@@ -69,7 +69,7 @@ Future<String?> askReason(
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Go back')),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.red),
           onPressed: () {
             if (formKey.currentState!.validate()) Navigator.pop(ctx, controller.text.trim());
           },

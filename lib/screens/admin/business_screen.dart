@@ -13,7 +13,7 @@ import '../../widgets/layout.dart';
 import '../../widgets/states.dart';
 import 'admin_common.dart';
 
-const prepTimeOptions = ['10–15 minutes', '15–25 minutes', '20–30 minutes', '30–45 minutes', '45–60 minutes'];
+const prepTimeOptions = ['15 to 25 minutes', '25 to 35 minutes', '35 to 45 minutes'];
 
 /// Business availability (Figure 14) – FR-03, FR-04, FR-08, FR-10.
 class BusinessScreen extends StatefulWidget {
@@ -30,7 +30,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
   final _areas = TextEditingController();
   final _pickup = TextEditingController();
   final _announcement = TextEditingController();
-  String _prep = prepTimeOptions[1];
+  String _prep = prepTimeOptions.first;
   bool _delivery = true;
   bool _pickupOn = true;
   bool _filled = false;
@@ -50,7 +50,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
     _areas.text = s.serviceAreas;
     _pickup.text = s.pickupLocation;
     _announcement.text = s.announcement;
-    _prep = s.prepTime.isEmpty ? prepTimeOptions[1] : s.prepTime;
+    _prep = s.prepTime.isEmpty ? prepTimeOptions.first : s.prepTime;
     _delivery = s.deliveryEnabled;
     _pickupOn = s.pickupEnabled;
     _filled = true;
@@ -103,7 +103,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
         title: 'Operating status',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Text('Changing this status updates the customer home page immediately.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              style: TextStyle(color: AppColors.muted, fontSize: 14)),
           gap8,
           ResponsiveGrid(minItemWidth: 150, spacing: 8, children: [
             for (final st in BusinessStatus.values)
@@ -131,7 +131,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               LabeledField(label: 'Operating hours', controller: _hours, hint: 'e.g. 4:00 PM – 11:00 PM', maxLength: 80,
                   validator: (v) => (v ?? '').trim().isEmpty ? 'Please enter operating hours.' : null),
-              const Text('Estimated preparation time', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              const Text('Estimated preparation time', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               gap4,
               DropdownButtonFormField<String>(
                 initialValue: _prep,
@@ -147,7 +147,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Delivery available', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: const Text('Delivery available', style: TextStyle(fontWeight: FontWeight.w600)),
                 value: _delivery,
                 onChanged: (v) => setState(() => _delivery = v),
               ),
@@ -167,7 +167,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Pick up available', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: const Text('Pick up available', style: TextStyle(fontWeight: FontWeight.w600)),
                 value: _pickupOn,
                 onChanged: (v) => setState(() => _pickupOn = v),
               ),

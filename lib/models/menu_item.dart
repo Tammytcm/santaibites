@@ -42,7 +42,7 @@ class MenuItem {
   /// Hidden items are not shown to customers at all (kept for order history).
   final bool visible;
 
-  /// Shown under "Popular right now" on the home page.
+  /// Shown under "Best sellers" on the home page.
   final bool featured;
 
   /// Remaining stock. null = stock is not tracked for this item.

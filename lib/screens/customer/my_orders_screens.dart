@@ -130,7 +130,7 @@ class OrderHistoryScreen extends StatelessWidget {
         _deviceNote,
         gap8,
         const Text('Times are shown in Malaysian time (MYT).',
-            textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 14)),
       ]);
     });
   }

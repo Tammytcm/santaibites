@@ -1,5 +1,8 @@
 # Automated browser tests (optional)
 
+> **These scripts are for the old design (before the redesign of December 2026).**
+> They look for old texts and old demo items, so they do not pass on the new site.
+
 These Playwright scripts produced the results in `docs/TESTING_CHECKLIST.md`.
 They work **only against the local emulators** in demo mode. They create,
 change and delete data, so never point them at a real project.

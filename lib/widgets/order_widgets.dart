@@ -38,10 +38,10 @@ class OrderCard extends StatelessWidget {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(order.ref, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 15)),
+                  Text(order.ref, style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600, fontSize: 15)),
                   const SizedBox(height: 2),
                   Text('${MyTime.friendly(order.createdAt)} · ${order.fulfilment.label}',
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                      style: const TextStyle(color: AppColors.muted, fontSize: 14)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -49,20 +49,20 @@ class OrderCard extends StatelessWidget {
             ]),
             const SizedBox(height: 8),
             if (showCustomer)
-              Text(order.customerName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+              Text(order.customerName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             Text(order.itemsSummary,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 13.5,
-                    color: showCustomer ? AppColors.textMuted : AppColors.textDark,
+                    fontSize: 14,
+                    color: showCustomer ? AppColors.muted : AppColors.text,
                     fontWeight: showCustomer ? FontWeight.w400 : FontWeight.w600)),
             ?extra,
             const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider()),
             Row(children: [
               Expanded(
                 child: Text(Money.format(order.totalSen),
-                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 15)),
+                    style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600, fontSize: 15)),
               ),
               OutlinedButton(onPressed: onOpen, child: Text('$openLabel  →')),
             ]),
@@ -87,7 +87,7 @@ class OrderSummary extends StatelessWidget {
         if (showNotes && l.note.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text('Note: ${l.lineNote.text}', style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted, fontStyle: FontStyle.italic)),
+            child: Text('Note: ${l.lineNote.text}', style: const TextStyle(fontSize: 14, color: AppColors.muted, fontStyle: FontStyle.italic)),
           ),
       ],
       InfoRow(label: 'Subtotal', value: Money.format(order.subtotalSen)),
@@ -163,7 +163,7 @@ class _TimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colour = step.isStop ? AppColors.danger : (step.done ? AppColors.primary : AppColors.textMuted);
+    final colour = step.isStop ? AppColors.red : (step.done ? AppColors.darkGreen : AppColors.muted);
     final icon = step.isStop
         ? Icons.cancel
         : step.done
@@ -185,7 +185,7 @@ class _TimelineRow extends StatelessWidget {
               Icon(icon, color: colour, size: 22),
               if (!isLast)
                 Expanded(
-                  child: Container(width: 2, color: step.done ? AppColors.timelineLine : AppColors.border),
+                  child: Container(width: 2, color: step.done ? AppColors.darkGreen : AppColors.line),
                 ),
             ]),
           ),
@@ -196,11 +196,11 @@ class _TimelineRow extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(step.title,
                     style: TextStyle(
-                      fontWeight: step.isCurrent ? FontWeight.w800 : FontWeight.w700,
-                      color: step.done ? AppColors.textDark : AppColors.textMuted,
+                      fontWeight: step.isCurrent ? FontWeight.w600 : FontWeight.w600,
+                      color: step.done ? AppColors.text : AppColors.muted,
                       fontSize: 14.5,
                     )),
-                Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                Text(subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
               ]),
             ),
           ),
@@ -222,7 +222,7 @@ class StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColors.cream,
+      color: AppColors.sage,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
@@ -230,12 +230,12 @@ class StatTile extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              if (icon != null) ...[Icon(icon, size: 16, color: AppColors.textMuted), const SizedBox(width: 6)],
-              Expanded(child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600, fontSize: 13.5))),
+              if (icon != null) ...[Icon(icon, size: 16, color: AppColors.muted), const SizedBox(width: 6)],
+              Expanded(child: Text(label, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600, fontSize: 14))),
             ]),
             const SizedBox(height: 6),
-            Text(value, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 26)),
-            if (caption != null) Text(caption!, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            Text(value, style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600, fontSize: 26)),
+            if (caption != null) Text(caption!, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
           ]),
         ),
       ),

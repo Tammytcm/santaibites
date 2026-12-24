@@ -55,7 +55,7 @@ class LabeledField extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Text('$label${required ? ' *' : ''}',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.text)),
           ),
           const SizedBox(height: 6),
           Semantics(
@@ -123,10 +123,10 @@ class ChoiceCard<T> extends StatelessWidget {
       label: '$title${subtitle != null ? '. $subtitle' : ''}',
       excludeSemantics: true,
       child: Material(
-        color: selected ? AppColors.cream : AppColors.surface,
+        color: selected ? AppColors.sage : AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
+          side: BorderSide(color: selected ? AppColors.olive : AppColors.line, width: selected ? 2 : AppSpacing.border),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -139,14 +139,14 @@ class ChoiceCard<T> extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 child: Row(children: [
                   Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                      color: selected ? AppColors.primary : AppColors.textMuted, size: 22),
+                      color: selected ? AppColors.darkGreen : AppColors.muted, size: 22),
                   const SizedBox(width: 10),
-                  if (icon != null) ...[Icon(icon, size: 20, color: AppColors.textDark), const SizedBox(width: 8)],
+                  if (icon != null) ...[Icon(icon, size: 20, color: AppColors.text), const SizedBox(width: 8)],
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                      Text(title, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.text)),
                       if (subtitle != null)
-                        Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                        Text(subtitle!, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
                     ]),
                   ),
                 ]),
@@ -159,7 +159,7 @@ class ChoiceCard<T> extends StatelessWidget {
   }
 }
 
-/// Horizontal list of filter "pills" (All / Lokching / Potato / Drinks).
+/// Horizontal list of filter "pills" (All / Lokching / Potato / Mojito).
 class FilterPills<T> extends StatelessWidget {
   const FilterPills({super.key, required this.options, required this.selected, required this.onSelected, required this.labelOf});
 
@@ -180,12 +180,10 @@ class FilterPills<T> extends StatelessWidget {
               selected: o == selected,
               button: true,
               child: o == selected
-                  ? FilledButton(onPressed: () => onSelected(o), child: Text(labelOf(o)))
+                  ? FilledButton(
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.darkGreen, textStyle: Theme.of(context).textTheme.labelLarge),
+                      onPressed: () => onSelected(o), child: Text(labelOf(o)))
                   : OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.border),
-                        foregroundColor: AppColors.textDark,
-                      ),
                       onPressed: () => onSelected(o),
                       child: Text(labelOf(o)),
                     ),
@@ -209,17 +207,17 @@ class QuantityStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget btn(IconData icon, String tip, VoidCallback? onTap) => SizedBox(
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           child: IconButton.outlined(
             tooltip: tip,
             onPressed: onTap,
             padding: EdgeInsets.zero,
             style: IconButton.styleFrom(
-              side: BorderSide(color: onTap == null ? AppColors.border : AppColors.borderWarm),
-              backgroundColor: AppColors.cream,
-              foregroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+              side: BorderSide(color: onTap == null ? AppColors.line : AppColors.darkGreen, width: AppSpacing.border),
+              backgroundColor: AppColors.card,
+              foregroundColor: AppColors.darkGreen,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),
             ),
             icon: Icon(icon, size: 18),
           ),
@@ -231,7 +229,7 @@ class QuantityStepper extends StatelessWidget {
         label: 'Quantity $value',
         child: SizedBox(
           width: 40,
-          child: Text('$value', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          child: Text('$value', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         ),
       ),
       btn(Icons.add, 'Increase quantity${itemName.isEmpty ? '' : ' of $itemName'}', value < max ? () => onChanged(value + 1) : null),

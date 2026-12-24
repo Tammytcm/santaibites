@@ -2,8 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/business_settings.dart';
 import '../models/business_status.dart';
+import '../models/line_note.dart';
 import '../models/menu_category.dart';
 import '../models/menu_item.dart';
+import '../utils/order_eta.dart';
+import '../utils/time_format.dart';
 
 /// Fictional demonstration data (menu, settings and a few orders).
 ///
@@ -19,57 +22,67 @@ class DemoDataService {
 
   static const settings = BusinessSettings(
     businessName: 'Santai Bites',
-    tagline: 'Skewers · Potato · Drinks',
+    tagline: 'Lokching · Potato · Mojito',
     location: 'Ghedup, Taman Sisiran, near UUM',
     contactNumber: '012-000 0000',
     email: 'hello@santaibites.demo',
     whatsappNumber: '60120000000',
     status: BusinessStatus.open,
     operatingHours: '4:00 PM – 11:00 PM',
-    prepTime: '15–25 minutes',
+    prepTime: '15 to 25 minutes',
     deliveryEnabled: true,
     pickupEnabled: true,
     deliveryFeeSen: 200,
     serviceAreas: 'Ghedup, Taman Sisiran and UUM residential areas',
     pickupLocation: 'Santai Bites stall, Ghedup (Taman Sisiran)',
-    announcement: 'We are open today! Fresh lokching is available while stocks last.',
+    announcement: 'We are open today! Fresh lokching while stocks last.',
     acceptCashOnDelivery: true,
     acceptCashOnPickup: true,
     acceptDuitNow: true,
     duitNowDetails: 'DuitNow QR / bank details are sent by Santai Bites on WhatsApp after your order is accepted.',
-    aboutText: 'Student-run food stall near UUM. Freshly grilled lokching, potato snacks and cool drinks.',
+    aboutText: 'Student-run food stall near UUM. Freshly grilled lokching, potato snacks and mojito.',
     isDemo: true,
   );
 
+  static const _potatoChoices = ['No cheese', 'Less spicy', 'Sauce on the side'];
+  static const _mojitoChoices = ['Less sweet', 'Less ice'];
+
+  /// Names and prices are from the client's poster. Stock, choices and best
+  /// sellers are sample values. Ingredients are not known, so they stay empty.
   static const menu = <String, MenuItem>{
-    'demo_original_lokching': MenuItem(
-      id: 'demo_original_lokching', name: 'Original Lokching', category: MenuCategory.lokching,
-      description: 'Classic Malaysian fish-ball skewers, grilled hot and brushed with our signature sauce.',
-      priceSen: 100, stock: 45, featured: true, sortOrder: 1, imageAsset: 'original_lokching.jpg', isDemo: true),
-    'demo_spicy_chicken': MenuItem(
-      id: 'demo_spicy_chicken', name: 'Spicy Chicken Skewers', category: MenuCategory.lokching,
-      description: 'Juicy grilled chicken skewers with a mildly spicy glaze.',
-      priceSen: 250, stock: 18, featured: true, sortOrder: 2, imageAsset: 'spicy_chicken_skewers.jpg', isDemo: true),
-    'demo_sausage_lokching': MenuItem(
-      id: 'demo_sausage_lokching', name: 'Sausage Lokching', category: MenuCategory.lokching,
-      description: 'Smoky, savoury sausage skewers with a caramelised edge.',
-      priceSen: 150, stock: 6, sortOrder: 3, imageAsset: 'sausage_lokching.jpg', isDemo: true),
-    'demo_curly_fries': MenuItem(
-      id: 'demo_curly_fries', name: 'Loaded Curly Fries', category: MenuCategory.potato,
-      description: 'Golden curly fries with seasoning and a side of dipping sauce.',
-      priceSen: 600, stock: 12, featured: true, sortOrder: 1, imageAsset: 'loaded_curly_fries.jpg', isDemo: true),
-    'demo_cheesy_wedges': MenuItem(
-      id: 'demo_cheesy_wedges', name: 'Cheesy Potato Wedges', category: MenuCategory.potato,
-      description: 'Crispy potato wedges topped with melted cheese sauce.',
-      priceSen: 550, available: false, sortOrder: 2, imageAsset: 'cheesy_potato_wedges.jpg', isDemo: true),
-    'demo_classic_mojito': MenuItem(
-      id: 'demo_classic_mojito', name: 'Classic Mojito', category: MenuCategory.drinks,
-      description: 'Non-alcoholic lime and mint cooler served over ice.',
-      priceSen: 450, sortOrder: 1, imageAsset: 'classic_mojito.jpg', isDemo: true),
-    'demo_strawberry_mojito': MenuItem(
-      id: 'demo_strawberry_mojito', name: 'Strawberry Mojito', category: MenuCategory.drinks,
-      description: 'Non-alcoholic strawberry, lime and mint cooler.',
-      priceSen: 500, stock: 0, sortOrder: 2, imageAsset: 'strawberry_mojito.jpg', isDemo: true),
+    'demo_pulut_mini': MenuItem(
+      id: 'demo_pulut_mini', name: 'Pulut Mini', category: MenuCategory.lokching, description: '',
+      priceSen: 100, stock: 24, sortOrder: 1, isDemo: true),
+    'demo_cheese_mini': MenuItem(
+      id: 'demo_cheese_mini', name: 'Cheese Mini', category: MenuCategory.lokching, description: '',
+      priceSen: 100, stock: 18, sortOrder: 2, isDemo: true),
+    'demo_ayam_butter': MenuItem(
+      id: 'demo_ayam_butter', name: 'Ayam Butter', category: MenuCategory.lokching, description: '',
+      priceSen: 100, stock: 20, sortOrder: 3, isDemo: true),
+    'demo_sandwich': MenuItem(
+      id: 'demo_sandwich', name: 'Sandwich', category: MenuCategory.lokching, description: '',
+      priceSen: 100, stock: 15, sortOrder: 4, isDemo: true),
+    'demo_potato_spring': MenuItem(
+      id: 'demo_potato_spring', name: 'Potato Spring', category: MenuCategory.potato, description: '',
+      priceSen: 400, stock: 12, featured: true, sortOrder: 1, imageAsset: 'potato_spring.jpg', choices: _potatoChoices, isDemo: true),
+    'demo_curly_potato': MenuItem(
+      id: 'demo_curly_potato', name: 'Curly Potato', category: MenuCategory.potato, description: '',
+      priceSen: 300, stock: 0, sortOrder: 2, choices: _potatoChoices, isDemo: true),
+    'demo_loaded_fries': MenuItem(
+      id: 'demo_loaded_fries', name: 'Loaded Fries', category: MenuCategory.potato, description: '',
+      priceSen: 500, stock: 9, featured: true, sortOrder: 3, imageAsset: 'loaded_fries.jpg', choices: _potatoChoices, isDemo: true),
+    'demo_blue_lemon_sparkle': MenuItem(
+      id: 'demo_blue_lemon_sparkle', name: 'Blue Lemon Sparkle', category: MenuCategory.drinks, description: '',
+      priceSen: 300, stock: 16, sortOrder: 1, imageAsset: 'blue_lemon_sparkle.jpg', choices: _mojitoChoices, isDemo: true),
+    'demo_strawberry_sparkle': MenuItem(
+      id: 'demo_strawberry_sparkle', name: 'Strawberry Sparkle', category: MenuCategory.drinks, description: '',
+      priceSen: 300, stock: 14, sortOrder: 2, imageAsset: 'strawberry_sparkle.jpg', choices: _mojitoChoices, isDemo: true),
+    'demo_berry_soda': MenuItem(
+      id: 'demo_berry_soda', name: 'Berry Soda', category: MenuCategory.drinks, description: '',
+      priceSen: 300, stock: 11, sortOrder: 3, imageAsset: 'berry_soda.jpg', choices: _mojitoChoices, isDemo: true),
+    'demo_apple_spark': MenuItem(
+      id: 'demo_apple_spark', name: 'Apple Spark', category: MenuCategory.drinks, description: '',
+      priceSen: 300, stock: 13, sortOrder: 4, imageAsset: 'apple_spark.jpg', choices: _mojitoChoices, isDemo: true),
   };
 
   /// Creates or refreshes demo data. Real settings are kept if they exist.
@@ -92,9 +105,7 @@ class DemoDataService {
       });
     });
 
-    final now = DateTime.now();
-    Timestamp ago(int minutes) => Timestamp.fromDate(now.subtract(Duration(minutes: minutes)));
-    for (final o in _demoOrders(ago)) {
+    for (final o in demoOrders(DateTime.now())) {
       batch.set(_db.collection('orders').doc('demo_${o['ref']}'), o);
     }
 
@@ -129,63 +140,99 @@ class DemoDataService {
     return count;
   }
 
-  static List<Map<String, dynamic>> _demoOrders(Timestamp Function(int) ago) {
-    Map<String, dynamic> line(String id, int qty) {
-      final m = menu[id]!;
-      return {'itemId': id, 'name': m.name, 'unitPriceSen': m.priceSen, 'qty': qty, 'note': ''};
+  /// [minutes] before [now], but never before today 00:00 (Malaysian time).
+  /// Just after midnight all times move closer together, in the same order.
+  static DateTime timeToday(DateTime now, int minutes) {
+    final my = MyTime.toMalaysia(now);
+    final sinceMidnight = Duration(hours: my.hour, minutes: my.minute, seconds: my.second);
+    const longest = Duration(minutes: _longestAgo);
+    final ago = Duration(minutes: minutes);
+    return now.subtract(sinceMidnight >= longest ? ago : sinceMidnight * (minutes / _longestAgo));
+  }
+
+  static const _longestAgo = 200;
+
+  /// Ten orders, SB-1015 to SB-1024, all placed today.
+  static List<Map<String, dynamic>> demoOrders(DateTime now) {
+    Map<String, dynamic> line(String id, int qty, {List<String> choices = const [], String request = ''}) {
+      final m = menu['demo_$id']!;
+      return {
+        'itemId': m.id, 'name': m.name, 'unitPriceSen': m.priceSen, 'qty': qty,
+        'note': LineNote(choices: choices, request: request).encode(),
+      };
     }
 
+    /// [times]: status -> minutes ago.
     Map<String, dynamic> order({
       required int n,
       required String name,
-      required String phone,
-      required String fulfilment,
-      required List<Map<String, dynamic>> items,
-      required String status,
-      required Map<String, Timestamp> times,
-      required String payment,
-      required String paymentStatus,
-      String estimate = '',
       String address = '',
+      required List<Map<String, dynamic>> items,
+      required Map<String, int> times,
+      bool duitNow = false,
+      String note = '',
+      String reason = '',
     }) {
+      final delivery = address.isNotEmpty;
       final sub = items.fold<int>(0, (s, l) => s + (l['unitPriceSen'] as int) * (l['qty'] as int));
-      final fee = fulfilment == 'delivery' ? settings.deliveryFeeSen : 0;
+      final fee = delivery ? settings.deliveryFeeSen : 0;
+      final status = times.keys.last;
+      final at = times.map((s, m) => MapEntry(s, timeToday(now, m)));
+      final accepted = at['accepted'];
+      final eta = accepted == null ? null : OrderEta.fromNow(accepted, settings.prepTime);
       return {
         'ref': 'SB-$n', 'refNumber': n, 'customerUid': demoCustomerUid,
-        'customerName': name, 'customerPhone': phone, 'fulfilment': fulfilment,
+        'customerName': name, 'customerPhone': '01200000${n % 100}',
+        'fulfilment': delivery ? 'delivery' : 'pickup',
         'address': address, 'pickupLocation': settings.pickupLocation, 'items': items,
-        'subtotalSen': sub, 'deliveryFeeSen': fee, 'totalSen': sub + fee, 'orderNote': '',
-        'paymentMethod': payment, 'paymentStatus': paymentStatus, 'status': status,
-        'statusTimes': times, 'createdAt': times['submitted'], 'updatedAt': times.values.last,
-        'estimate': estimate, 'delayMessage': '', 'operatorNote': '', 'statusReason': '',
-        'stockDeducted': times.containsKey('accepted'), 'isDemo': true,
+        'subtotalSen': sub, 'deliveryFeeSen': fee, 'totalSen': sub + fee, 'orderNote': note,
+        'paymentMethod': duitNow ? 'duitnow' : delivery ? 'cash_on_delivery' : 'cash_on_pickup',
+        'paymentStatus': status == 'delivered' || status == 'collected' ? 'paid' : 'pending',
+        'status': status,
+        'statusTimes': at.map((s, t) => MapEntry(s, Timestamp.fromDate(t))),
+        'createdAt': Timestamp.fromDate(at['submitted']!), 'updatedAt': Timestamp.fromDate(at[status]!),
+        'estimate': eta == null ? '' : OrderEta.estimate(eta),
+        'etaAt': ?(eta == null ? null : Timestamp.fromDate(eta)),
+        'delayMessage': '', 'operatorNote': '', 'statusReason': reason,
+        'stockDeducted': accepted != null, 'isDemo': true,
       };
     }
 
     return [
-      order(n: 1021, name: 'Ravi (Demo)', phone: '0120000001', fulfilment: 'delivery',
-          address: 'DPP Demo Block A, Room 101 (fictional)',
-          items: [line('demo_sausage_lokching', 4), line('demo_curly_fries', 1)],
-          status: 'delivered', payment: 'cash_on_delivery', paymentStatus: 'paid',
-          times: {'submitted': ago(190), 'accepted': ago(186), 'preparing': ago(180),
-                  'ready_for_delivery': ago(165), 'out_for_delivery': ago(160), 'delivered': ago(150)}),
-      order(n: 1022, name: 'Mei Ling (Demo)', phone: '0120000002', fulfilment: 'pickup',
-          items: [line('demo_classic_mojito', 2)],
-          status: 'collected', payment: 'cash_on_pickup', paymentStatus: 'paid',
-          times: {'submitted': ago(95), 'accepted': ago(93), 'preparing': ago(90),
-                  'ready_for_pickup': ago(80), 'collected': ago(70)}),
-      order(n: 1023, name: 'Haziq (Demo)', phone: '0120000003', fulfilment: 'delivery',
-          address: 'DPP Demo Block C, Room 210 (fictional)',
-          items: [line('demo_spicy_chicken', 3), line('demo_curly_fries', 1)],
-          status: 'out_for_delivery', payment: 'cash_on_delivery', paymentStatus: 'pending',
-          estimate: '5–10 min',
-          times: {'submitted': ago(40), 'accepted': ago(38), 'preparing': ago(35),
-                  'ready_for_delivery': ago(15), 'out_for_delivery': ago(10)}),
-      order(n: 1024, name: 'Aina (Demo)', phone: '0120000004', fulfilment: 'pickup',
-          items: [line('demo_original_lokching', 8), line('demo_classic_mojito', 1)],
-          status: 'preparing', payment: 'duitnow', paymentStatus: 'pending',
-          estimate: 'Ready in about 15 min',
-          times: {'submitted': ago(12), 'accepted': ago(10), 'preparing': ago(8)}),
+      order(n: 1015, name: 'Ravi', address: 'Taman Sisiran',
+          items: [line('potato_spring', 1), line('pulut_mini', 4)],
+          times: {'submitted': _longestAgo, 'accepted': 197, 'preparing': 194,
+                  'ready_for_delivery': 180, 'out_for_delivery': 178, 'delivered': 168}),
+      order(n: 1016, name: 'Nurul', duitNow: true,
+          items: [line('strawberry_sparkle', 2, choices: ['Less ice']), line('sandwich', 2)],
+          times: {'submitted': 150, 'accepted': 148, 'preparing': 145, 'ready_for_pickup': 132, 'collected': 125}),
+      order(n: 1017, name: 'Daniel', reason: 'Customer requested cancellation',
+          items: [line('loaded_fries', 1)],
+          times: {'submitted': 90, 'cancelled': 85}),
+      order(n: 1018, name: 'Izzati', address: 'DPP SME Bank',
+          items: [line('loaded_fries', 1), line('sandwich', 3)],
+          times: {'submitted': 27, 'accepted': 25, 'preparing': 23, 'ready_for_delivery': 9, 'out_for_delivery': 6}),
+      order(n: 1019, name: 'Farah',
+          items: [line('ayam_butter', 3), line('potato_spring', 1, choices: ['No cheese'])],
+          times: {'submitted': 24, 'accepted': 22, 'preparing': 20, 'ready_for_pickup': 4}),
+      order(n: 1020, name: 'Hakim', address: 'DPP Bank Muamalat', duitNow: true,
+          items: [line('cheese_mini', 5), line('apple_spark', 1, choices: ['Less sweet'])],
+          times: {'submitted': 16, 'accepted': 14, 'preparing': 11}),
+      order(n: 1021, name: 'Siti',
+          items: [line('berry_soda', 2), line('pulut_mini', 3)],
+          times: {'submitted': 11, 'accepted': 8}),
+      order(n: 1022, name: 'Aisyah', address: 'DPP Bank Muamalat', note: 'Please add a fork',
+          items: [line('potato_spring', 2, choices: ['No cheese']),
+                  line('blue_lemon_sparkle', 1, choices: ['Less sweet']), line('blue_lemon_sparkle', 1)],
+          times: {'submitted': 7}),
+      order(n: 1023, name: 'Mei Ling',
+          items: [line('loaded_fries', 2)],
+          times: {'submitted': 5}),
+      order(n: 1024, name: 'Arif', address: 'Taman Sisiran', note: 'Please call me when you reach the gate',
+          items: [line('pulut_mini', 4), line('cheese_mini', 2),
+                  line('berry_soda', 1, choices: ['Less ice'], request: 'Put the drink in a separate bag'),
+                  line('loaded_fries', 1, choices: ['Sauce on the side']), line('sandwich', 1)],
+          times: {'submitted': 2}),
     ];
   }
 }

@@ -100,7 +100,7 @@ santai_bites/
 │   ├── screens/admin/             # Login, Dashboard, Orders, Order details, Menu, Item form,
 │   │                              # Business, Delivery, Records, Settings, Password recovery
 │   ├── widgets/                   # shared UI (layout, badges, inputs, order widgets, shells)
-│   ├── theme/                     # colours, spacing, ThemeData (storyboard palette, Inter font)
+│   ├── theme/                     # colours, spacing, ThemeData (final design palette and fonts)
 │   └── utils/                     # money (sen), Malaysian time, validators, WhatsApp, CSV
 ├── test/                          # Dart unit tests
 ├── rules_test/                    # Firestore security-rules tests (Node + emulator)

@@ -40,7 +40,7 @@ class DeliveryScreen extends StatelessWidget {
       Text('Recently completed', style: Theme.of(context).textTheme.titleMedium),
       gap8,
       if (recent.isEmpty)
-        const Text('Nothing completed yet.', style: TextStyle(color: AppColors.textMuted))
+        const Text('Nothing completed yet.', style: TextStyle(color: AppColors.muted))
       else
         for (final o in recent) ...[
           OrderCard(order: o, showCustomer: true, openLabel: 'Open order', onOpen: () => context.go('/admin/orders/${o.id}')),
@@ -64,7 +64,7 @@ class _Section extends StatelessWidget {
       ]),
       gap8,
       if (orders.isEmpty)
-        const Text('No orders here right now.', style: TextStyle(color: AppColors.textMuted))
+        const Text('No orders here right now.', style: TextStyle(color: AppColors.muted))
       else
         ResponsiveGrid(minItemWidth: 420, children: [for (final o in orders) _DeliveryCard(key: ValueKey(o.id), order: o)]),
     ]);
@@ -124,22 +124,22 @@ class _DeliveryCardState extends State<_DeliveryCard> {
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(o.ref, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                Text(o.ref, style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600)),
                 Text('${o.fulfilment.label} · ${o.customerName} · ${o.customerPhone}',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                    style: const TextStyle(color: AppColors.muted, fontSize: 14)),
               ]),
             ),
             OrderStatusBadge(o.status),
           ]),
           gap8,
-          Text(isDelivery ? o.address : 'Pickup: ${o.pickupLocation}', style: const TextStyle(fontWeight: FontWeight.w800)),
-          Text(o.itemsSummary, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+          Text(isDelivery ? o.address : 'Pickup: ${o.pickupLocation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(o.itemsSummary, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
           if (o.delayMessage.isNotEmpty) ...[
             gap4,
-            Text('Delay: ${o.delayMessage}', style: const TextStyle(color: AppColors.warning, fontSize: 12.5, fontWeight: FontWeight.w600)),
+            Text('Delay: ${o.delayMessage}', style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w600)),
           ],
           gap8,
-          const Text('Estimated arrival / completion', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          const Text('Estimated arrival / completion', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           gap4,
           Row(children: [
             Expanded(
@@ -154,7 +154,7 @@ class _DeliveryCardState extends State<_DeliveryCard> {
           gap8,
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton(
-              style: next.isCompleted ? FilledButton.styleFrom(backgroundColor: AppColors.success) : null,
+              style: next.isCompleted ? FilledButton.styleFrom(backgroundColor: AppColors.darkGreen) : null,
               onPressed: _busy
                   ? null
                   : () async {

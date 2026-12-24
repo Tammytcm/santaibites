@@ -106,7 +106,6 @@ GoRouter buildRouter(OperatorSession operator) {
       ShellRoute(
         builder: (context, state, child) => AdminShell(
           location: state.uri.path,
-          onAccount: () => context.go('/admin/settings'),
           child: _AccessGate(child: child),
         ),
         routes: [

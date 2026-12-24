@@ -38,14 +38,14 @@ class DashboardScreen extends StatelessWidget {
           title: 'BUSINESS STATUS',
           trailing: OutlinedButton(onPressed: () => context.go('/admin/business'), child: const Text('Manage')),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.status.label, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            Text('${s.operatingHours} · Prep ${s.prepTime}', style: const TextStyle(color: AppColors.textMuted)),
+            Text(s.status.label, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+            Text('${s.operatingHours} · Prep ${s.prepTime}', style: const TextStyle(color: AppColors.muted)),
             gap8,
             Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               BusinessStatusBadge(s.status),
               Text('Delivery fee: ${s.deliveryEnabled ? Money.format(s.deliveryFeeSen) : 'off'}',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-              Text('Pickup: ${s.pickupEnabled ? 'on' : 'off'}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 14)),
+              Text('Pickup: ${s.pickupEnabled ? 'on' : 'off'}', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
             ]),
           ]),
         ),
@@ -83,7 +83,7 @@ class DashboardScreen extends StatelessWidget {
       ]),
       gap8,
       if (data.newOrders.isEmpty)
-        const SectionCard(child: Text('No new orders waiting. New orders appear here instantly.', style: TextStyle(color: AppColors.textMuted)))
+        const SectionCard(child: Text('No new orders waiting. New orders appear here instantly.', style: TextStyle(color: AppColors.muted)))
       else
         for (final o in data.newOrders.take(5)) ...[
           OrderCard(order: o, showCustomer: true, openLabel: 'Open order', onOpen: () => context.go('/admin/orders/${o.id}')),
@@ -93,7 +93,7 @@ class DashboardScreen extends StatelessWidget {
       Text('Recent orders', style: Theme.of(context).textTheme.titleMedium),
       gap8,
       if (data.orders.isEmpty)
-        const SectionCard(child: Text('No orders yet.', style: TextStyle(color: AppColors.textMuted)))
+        const SectionCard(child: Text('No orders yet.', style: TextStyle(color: AppColors.muted)))
       else
         for (final o in data.orders.where((o) => o.status.id != 'submitted').take(5)) ...[
           OrderCard(order: o, showCustomer: true, openLabel: 'Open order', onOpen: () => context.go('/admin/orders/${o.id}')),
@@ -124,10 +124,10 @@ class _Notice extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(children: [
-            Icon(icon, size: 18, color: AppColors.warning),
+            Icon(icon, size: 18, color: AppColors.text),
             const SizedBox(width: 8),
             Expanded(child: Text(text)),
-            const Icon(Icons.chevron_right, color: AppColors.textMuted),
+            const Icon(Icons.chevron_right, color: AppColors.muted),
           ]),
         ),
       );

@@ -6,7 +6,8 @@ import '../models/order_status.dart';
 import '../models/payment.dart';
 import '../theme/app_colors.dart';
 
-enum BadgeTone { neutral, success, warning, info, purple, danger, brand }
+/// Label colours of the final design.
+enum BadgeTone { neutral, success, warning, isNew, ready, done, danger }
 
 /// Small rounded label with a dot/icon AND text, so meaning never depends on
 /// colour alone (accessibility).
@@ -18,13 +19,13 @@ class AppBadge extends StatelessWidget {
   final IconData? icon;
 
   static (Color, Color) colours(BadgeTone tone) => switch (tone) {
-        BadgeTone.neutral => (AppColors.neutralBg, AppColors.neutral),
-        BadgeTone.success => (AppColors.successBg, AppColors.success),
-        BadgeTone.warning => (AppColors.warningBg, AppColors.warning),
-        BadgeTone.info => (AppColors.infoBg, AppColors.info),
-        BadgeTone.purple => (AppColors.purpleBg, AppColors.purple),
-        BadgeTone.danger => (AppColors.dangerBg, AppColors.danger),
-        BadgeTone.brand => (AppColors.cream, AppColors.textDark),
+        BadgeTone.neutral => (AppColors.tan, AppColors.text),
+        BadgeTone.success => (AppColors.sage, AppColors.darkGreen),
+        BadgeTone.warning => (AppColors.lightYellow, AppColors.text),
+        BadgeTone.isNew => (AppColors.yellow, AppColors.text),
+        BadgeTone.ready => (AppColors.olive, Colors.white),
+        BadgeTone.done => (AppColors.darkGreen, Colors.white),
+        BadgeTone.danger => (AppColors.red, Colors.white),
       };
 
   @override
@@ -37,13 +38,13 @@ class AppBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           icon != null
-              ? Icon(icon, size: 13, color: fg)
+              ? Icon(icon, size: 16, color: fg)
               : Container(width: 7, height: 7, decoration: BoxDecoration(color: fg, shape: BoxShape.circle)),
           const SizedBox(width: 5),
           Flexible(
             child: Text(label,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
+                style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -56,12 +57,12 @@ class OrderStatusBadge extends StatelessWidget {
   final OrderStatus status;
 
   static BadgeTone toneOf(OrderStatus s) => switch (s) {
-        OrderStatus.submitted => BadgeTone.warning,
-        OrderStatus.accepted => BadgeTone.info,
-        OrderStatus.preparing => BadgeTone.info,
-        OrderStatus.readyForDelivery || OrderStatus.readyForPickup => BadgeTone.brand,
-        OrderStatus.outForDelivery => BadgeTone.purple,
-        OrderStatus.delivered || OrderStatus.collected => BadgeTone.success,
+        OrderStatus.submitted => BadgeTone.isNew,
+        OrderStatus.accepted => BadgeTone.warning,
+        OrderStatus.preparing => BadgeTone.success,
+        OrderStatus.readyForDelivery || OrderStatus.readyForPickup => BadgeTone.ready,
+        OrderStatus.outForDelivery => BadgeTone.neutral,
+        OrderStatus.delivered || OrderStatus.collected => BadgeTone.done,
         OrderStatus.rejected || OrderStatus.cancelled => BadgeTone.danger,
       };
 

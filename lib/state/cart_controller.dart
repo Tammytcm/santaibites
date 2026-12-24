@@ -7,6 +7,7 @@ import '../models/cart_line.dart';
 import '../models/fulfilment.dart';
 import '../models/line_note.dart';
 import '../models/menu_item.dart';
+import '../utils/money.dart';
 import '../utils/order_calculator.dart';
 
 /// Result of trying to add something to the cart.
@@ -137,7 +138,7 @@ class CartController extends ChangeNotifier {
       final m = menu[l.itemId];
       if (m == null) continue;
       if (m.priceSen != l.unitPriceSen || m.name != l.name || m.imageAsset != l.imageAsset || m.imageUrl != l.imageUrl) {
-        if (m.priceSen != l.unitPriceSen) notes.add('${m.name}: price updated to RM ${(m.priceSen / 100).toStringAsFixed(2)}.');
+        if (m.priceSen != l.unitPriceSen) notes.add('${m.name}: price updated to ${Money.format(m.priceSen)}.');
         _lines[i] = l.copyWith(name: m.name, unitPriceSen: m.priceSen, imageAsset: m.imageAsset, imageUrl: m.imageUrl);
         changed = true;
       }

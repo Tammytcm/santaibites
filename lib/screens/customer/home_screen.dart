@@ -8,6 +8,7 @@ import '../../state/shop_data.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/money.dart';
 import '../../widgets/badges.dart';
+import '../../widgets/brand_logo.dart';
 import '../../widgets/business_status_panel.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/product_image.dart';
@@ -70,7 +71,7 @@ class HomeScreen extends StatelessWidget {
       ]),
       gap24,
       Row(children: [
-        Expanded(child: Semantics(header: true, child: Text('Popular right now', style: Theme.of(context).textTheme.titleMedium))),
+        Expanded(child: Semantics(header: true, child: Text('Best sellers', style: Theme.of(context).textTheme.titleMedium))),
         TextButton(onPressed: () => context.go('/menu'), child: const Text('View full menu')),
       ]),
       gap8,
@@ -90,22 +91,22 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFBE3D3),
+        color: AppColors.sage,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderWarm),
+        border: Border.all(color: AppColors.line),
       ),
       padding: const EdgeInsets.all(20),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('GHEDUP · UUM AREA',
-                style: TextStyle(fontSize: 11, letterSpacing: 1.3, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
             const SizedBox(height: 8),
             const Text('Good food.\nGood times.',
-                style: TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                style: TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w600, color: AppColors.text)),
             const SizedBox(height: 8),
             const Text('Skewers off the grill and easy favourites, made for your santai.',
-                style: TextStyle(color: AppColors.textMuted)),
+                style: TextStyle(color: AppColors.muted)),
             const SizedBox(height: 14),
             FilledButton.icon(
               onPressed: () => context.go('/menu'),
@@ -115,13 +116,13 @@ class _Hero extends StatelessWidget {
             if (!open)
               const Padding(
                 padding: EdgeInsets.only(top: 6),
-                child: Text('Ordering is not available right now.', style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                child: Text('Ordering is not available right now.', style: TextStyle(fontSize: 14, color: AppColors.muted)),
               ),
           ]),
         ),
         if (MediaQuery.sizeOf(context).width > 420) ...[
           const SizedBox(width: 12),
-          const Icon(Icons.kebab_dining, size: 96, color: AppColors.primary),
+          const BrandLogo(width: 110),
         ],
       ]),
     );
@@ -142,14 +143,14 @@ class _InfoTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(icon, size: 16, color: AppColors.textMuted),
+            Icon(icon, size: 16, color: AppColors.muted),
             const SizedBox(width: 6),
-            Text(label, style: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
+            Text(label, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
           ]),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(value, style: const TextStyle(color: AppColors.darkGreen, fontSize: 18, fontWeight: FontWeight.w600)),
           if (caption.isNotEmpty)
-            Text(caption, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            Text(caption, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
         ]),
       ),
     );
@@ -176,17 +177,17 @@ class _FeaturedRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(item.name, style: const TextStyle(fontWeight: FontWeight.w800)),
-                Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (item.description.isNotEmpty) Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.muted, fontSize: 14)),
                 const SizedBox(height: 4),
                 Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text(Money.format(item.priceSen), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                  Text(Money.format(item.priceSen), style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600)),
                   AvailabilityBadge(item),
                 ]),
               ]),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textMuted),
+            const Icon(Icons.chevron_right, color: AppColors.muted),
           ]),
         ),
       ),

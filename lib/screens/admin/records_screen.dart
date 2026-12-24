@@ -105,7 +105,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
         onSelected: (f) => setState(() => _filter = f),
       ),
       gap8,
-      Text('Showing the latest ${data.orders.length} orders. Times in MYT.', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+      Text('Showing the latest ${data.orders.length} orders. Times in MYT.', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
       gap8,
       if (shown.isEmpty)
         const EmptyView(icon: Icons.inbox_outlined, title: 'No matching records', message: 'Try another filter or search term.')
@@ -130,25 +130,25 @@ class _RecordCard extends StatelessWidget {
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(o.ref, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
-                Text('${o.customerName} · ${MyTime.friendly(o.createdAt)}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                Text(o.ref, style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600)),
+                Text('${o.customerName} · ${MyTime.friendly(o.createdAt)}', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
               ]),
             ),
             OrderStatusBadge(o.status),
           ]),
           InfoRow(label: 'Payment method', value: o.paymentMethod.label),
           Row(children: [
-            const Expanded(child: Text('Payment status', style: TextStyle(color: AppColors.textMuted))),
+            const Expanded(child: Text('Payment status', style: TextStyle(color: AppColors.muted))),
             PaymentStatusBadge(o.paymentStatus),
           ]),
           const Divider(height: 20),
           Row(children: [
-            Expanded(child: Text(Money.format(o.totalSen), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800))),
+            Expanded(child: Text(Money.format(o.totalSen), style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600))),
             OutlinedButton(onPressed: () => context.go('/admin/orders/${o.id}'), child: const Text('Details')),
             const SizedBox(width: 8),
             if (!o.status.isEndedEarly)
               OutlinedButton(
-                style: OutlinedButton.styleFrom(backgroundColor: paid ? AppColors.surface : AppColors.successBg),
+                style: OutlinedButton.styleFrom(backgroundColor: paid ? AppColors.card : AppColors.sage),
                 onPressed: () async {
                   final ok = await confirmAction(context,
                       title: paid ? 'Undo payment for ${o.ref}?' : 'Mark ${o.ref} as paid?',

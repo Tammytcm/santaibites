@@ -122,7 +122,7 @@ class _CartScreenState extends State<CartScreen> {
           InfoRow(label: 'Estimated total (with delivery)', value: Money.format(totals.totalSen), bold: true),
           const Align(
             alignment: Alignment.centerLeft,
-            child: Text('Choose delivery or pick up (no fee) at checkout.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            child: Text('Choose delivery or pick up (no fee) at checkout.', style: TextStyle(color: AppColors.muted, fontSize: 14)),
           ),
         ]),
       ),
@@ -140,7 +140,7 @@ class _CartScreenState extends State<CartScreen> {
         const Padding(
           padding: EdgeInsets.only(top: 6),
           child: Text('Checkout opens when Santai Bites is accepting orders.',
-              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 14)),
         ),
     ]);
   }
@@ -165,12 +165,12 @@ class _CartRow extends StatelessWidget {
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(line.name, style: const TextStyle(fontWeight: FontWeight.w800)),
-          Text('${Money.format(line.unitPriceSen)} each', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+          Text(line.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text('${Money.format(line.unitPriceSen)} each', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
           if (line.note.isNotEmpty)
-            Text('Note: ${line.lineNote.text}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
+            Text('Note: ${line.lineNote.text}', style: const TextStyle(color: AppColors.muted, fontSize: 14, fontStyle: FontStyle.italic)),
           if (unavailable)
-            const Text('Sold out – remove to continue', style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700, fontSize: 12.5)),
+            const Text('Sold out – remove to continue', style: TextStyle(color: AppColors.red, fontWeight: FontWeight.w600, fontSize: 14)),
           const SizedBox(height: 6),
           Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             QuantityStepper(
@@ -179,7 +179,7 @@ class _CartRow extends StatelessWidget {
               itemName: line.name,
               onChanged: (v) => cart.setQty(line, v, itemMax: itemMax),
             ),
-            Text(Money.format(line.lineTotalSen), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
+            Text(Money.format(line.lineTotalSen), style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w600)),
             TextButton(
               onPressed: () {
                 cart.remove(line);

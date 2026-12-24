@@ -1,14 +1,15 @@
-/// Money helpers. All amounts are stored as integer *sen* (RM 1.00 = 100 sen).
+/// Money helpers. All amounts are stored as integer *sen* (RM1 = 100 sen).
 class Money {
   Money._();
 
-  /// 250 -> "RM 2.50"
+  /// 400 -> "RM4", 450 -> "RM4.50"
   static String format(int sen) {
     final negative = sen < 0;
     final abs = sen.abs();
     final ringgit = abs ~/ 100;
-    final cents = (abs % 100).toString().padLeft(2, '0');
-    return '${negative ? '-' : ''}RM $ringgit.$cents';
+    final sen2 = abs % 100;
+    final cents = sen2 == 0 ? '' : '.${sen2.toString().padLeft(2, '0')}';
+    return '${negative ? '-' : ''}RM$ringgit$cents';
   }
 
   /// 250 -> "2.50" (for input boxes and CSV).

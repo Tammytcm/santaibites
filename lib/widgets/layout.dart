@@ -3,6 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
+/// Space left and right of the page content.
+double pagePadding(BuildContext context) => MediaQuery.sizeOf(context).width < 360 ? 14 : 20;
+
+/// Small text at the very bottom of every [PageBody] below it (the prototype
+/// notice on the customer site).
+class PageFooter extends InheritedWidget {
+  const PageFooter({super.key, required this.text, required super.child});
+  final String? text;
+
+  static String? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PageFooter>()?.text;
+
+  @override
+  bool updateShouldNotify(PageFooter old) => old.text != text;
+}
+
 /// Centres page content and limits its width (mobile-first, readable on desktop).
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.children, this.maxWidth = AppSpacing.customerMaxWidth});
@@ -12,15 +27,22 @@ class PageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final pad = width < 400 ? 14.0 : 20.0;
+    final iPadAdmin = maxWidth > AppSpacing.customerMaxWidth && MediaQuery.sizeOf(context).width >= AppSpacing.sidebarFrom;
+    final pad = iPadAdmin ? 28.0 : pagePadding(context);
+    final footer = PageFooter.of(context);
     return SingleChildScrollView(
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+            padding: EdgeInsets.fromLTRB(pad, iPadAdmin ? 28 : 20, pad, 32),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ...children,
+              if (footer != null) ...[
+                const SizedBox(height: 32),
+                Text(footer, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ]),
           ),
         ),
       ),
@@ -49,9 +71,8 @@ class PageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(eyebrow.toUpperCase(), style: t.labelSmall),
-                const SizedBox(height: 4),
-                Semantics(header: true, child: Text(title, style: t.headlineSmall)),
+                Text(eyebrow, style: t.labelSmall),
+                Semantics(header: true, child: Text(title, style: t.headlineMedium)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
                   Text(subtitle!, style: t.bodySmall),
@@ -66,7 +87,7 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-/// White card with an optional bold title (storyboard "section" cards).
+/// Card with an optional title.
 class SectionCard extends StatelessWidget {
   const SectionCard({super.key, this.title, this.trailing, required this.child, this.padding = const EdgeInsets.all(16)});
 
@@ -108,7 +129,7 @@ class SectionCard extends StatelessWidget {
 
 enum NoticeTone { info, success, warning, danger }
 
-/// Cream notice box with an icon (never relies on colour alone).
+/// Notice box with an icon (never relies on colour alone).
 class NoticeBox extends StatelessWidget {
   const NoticeBox({super.key, required this.message, this.title, this.tone = NoticeTone.info, this.icon, this.action});
 
@@ -121,12 +142,12 @@ class NoticeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, border, fg, defIcon) = switch (tone) {
-      NoticeTone.info => (AppColors.cream, AppColors.borderWarm, AppColors.textDark, Icons.info_outline),
-      NoticeTone.success => (AppColors.successBg, const Color(0xFFBFE3C8), AppColors.success, Icons.check_circle_outline),
-      NoticeTone.warning => (AppColors.warningBg, const Color(0xFFF5D39A), AppColors.warning, Icons.warning_amber_rounded),
-      NoticeTone.danger => (AppColors.dangerBg, AppColors.dangerBorder, AppColors.danger, Icons.error_outline),
+      NoticeTone.info => (AppColors.sage, AppColors.olive, AppColors.text, Icons.info_outline),
+      NoticeTone.success => (AppColors.sage, AppColors.olive, AppColors.darkGreen, Icons.check_circle_outline),
+      NoticeTone.warning => (AppColors.lightYellow, AppColors.yellow, AppColors.text, Icons.warning_amber_rounded),
+      NoticeTone.danger => (AppColors.card, AppColors.red, AppColors.red, Icons.error_outline),
     };
-    final accent = tone == NoticeTone.info ? AppColors.primary : fg;
+    final accent = tone == NoticeTone.info ? AppColors.darkGreen : fg;
     // A rounded box may only have one border colour, so the coloured left
     // edge is drawn as a separate bar and clipped to the rounded corners.
     return Container(
@@ -150,8 +171,8 @@ class NoticeBox extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (title != null)
-                        Text(title!, style: TextStyle(fontWeight: FontWeight.w700, color: fg, fontSize: 14)),
-                      Text(message, style: TextStyle(color: tone == NoticeTone.info ? AppColors.textDark : fg, fontSize: 14, height: 1.35)),
+                        Text(title!, style: TextStyle(fontWeight: FontWeight.w600, color: fg, fontSize: 16)),
+                      Text(message, style: TextStyle(color: tone == NoticeTone.info ? AppColors.text : fg, fontSize: 16, height: 1.35)),
                       if (action != null) ...[const SizedBox(height: 8), action!],
                     ],
                   ),
@@ -159,7 +180,7 @@ class NoticeBox extends StatelessWidget {
               ],
             ),
           ),
-          Positioned(left: 0, top: 0, bottom: 0, width: 4, child: ColoredBox(color: accent)),
+          Positioned(left: 0, top: 0, bottom: 0, width: 4, child: ColoredBox(color: tone == NoticeTone.warning ? AppColors.yellow : accent)),
         ],
       ),
     );
@@ -184,7 +205,7 @@ class InfoRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 4,
-            child: Text(label, style: TextStyle(color: AppColors.textMuted, fontSize: bold ? 15 : 14, fontWeight: bold ? FontWeight.w700 : FontWeight.w400)),
+            child: Text(label, style: TextStyle(color: AppColors.muted, fontSize: bold ? 18 : 16, fontWeight: bold ? FontWeight.w600 : FontWeight.w400)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -193,9 +214,9 @@ class InfoRow extends StatelessWidget {
               value.isEmpty ? '–' : value,
               textAlign: TextAlign.right,
               style: TextStyle(
-                color: valueColor ?? AppColors.textDark,
-                fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-                fontSize: bold ? 16 : 14,
+                color: valueColor ?? AppColors.text,
+                fontWeight: bold ? FontWeight.w600 : FontWeight.w600,
+                fontSize: bold ? 18 : 16,
               ),
             ),
           ),

@@ -42,9 +42,9 @@ class SetupProblemApp extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.build_circle_outlined, size: 48, color: AppColors.primary),
+                const Icon(Icons.build_circle_outlined, size: 48, color: AppColors.darkGreen),
                 const SizedBox(height: 12),
-                const Text('Santai Bites is not connected yet', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                const Text('Santai Bites is not connected yet', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 Text(
                   AppConfig.useEmulator
@@ -53,7 +53,7 @@ class SetupProblemApp extends StatelessWidget {
                           '--dart-define=USE_EMULATOR=true.',
                 ),
                 const SizedBox(height: 12),
-                SelectableText('Details: $error', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                SelectableText('Details: $error', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
               ]),
             ),
           ),

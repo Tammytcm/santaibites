@@ -156,21 +156,21 @@ class _StatusCardState extends State<_StatusCard> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('CURRENT STATUS', style: TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+              const Text('CURRENT STATUS', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
               gap4,
               OrderStatusBadge(o.status),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            const Text('ORDER TOTAL', style: TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
-            Text(Money.format(o.totalSen), style: const TextStyle(color: AppColors.primary, fontSize: 20, fontWeight: FontWeight.w800)),
+            const Text('ORDER TOTAL', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            Text(Money.format(o.totalSen), style: const TextStyle(color: AppColors.darkGreen, fontSize: 20, fontWeight: FontWeight.w600)),
           ]),
         ]),
-        if (o.statusReason.isNotEmpty) ...[gap8, Text('Reason: ${o.statusReason}', style: const TextStyle(color: AppColors.danger))],
+        if (o.statusReason.isNotEmpty) ...[gap8, Text('Reason: ${o.statusReason}', style: const TextStyle(color: AppColors.red))],
         if (o.status.isFinal) ...[
           gap12,
           Text('This order is ${o.status.label.toLowerCase()} and can no longer be changed.',
-              style: const TextStyle(color: AppColors.textMuted)),
+              style: const TextStyle(color: AppColors.muted)),
         ] else ...[
           if (o.status == OrderStatus.submitted) ...[
             gap12,
@@ -188,9 +188,9 @@ class _StatusCardState extends State<_StatusCard> {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.danger,
-                    backgroundColor: AppColors.dangerBg,
-                    side: const BorderSide(color: AppColors.dangerBorder),
+                    foregroundColor: AppColors.red,
+                    backgroundColor: AppColors.card,
+                    side: const BorderSide(color: AppColors.red),
                   ),
                   onPressed: _busy ? null : () => _change(OrderStatus.rejected),
                   icon: const Icon(Icons.close),
@@ -201,7 +201,7 @@ class _StatusCardState extends State<_StatusCard> {
           ],
           if (options.isNotEmpty) ...[
             gap16,
-            const Text('Update order status', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text('Update order status', style: TextStyle(fontWeight: FontWeight.w600)),
             gap8,
             DropdownButtonFormField<OrderStatus>(
               initialValue: _next,
@@ -221,7 +221,7 @@ class _StatusCardState extends State<_StatusCard> {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
-              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+              style: TextButton.styleFrom(foregroundColor: AppColors.red),
               onPressed: _busy ? null : () => _change(OrderStatus.cancelled),
               child: const Text('Cancel this order…'),
             ),
@@ -230,7 +230,7 @@ class _StatusCardState extends State<_StatusCard> {
             Text(o.status == OrderStatus.accepted
                 ? 'Stock was taken when the order was accepted. It goes back if you cancel now.'
                 : 'The food is already being made, so the stock will not go back if you cancel.',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                style: const TextStyle(color: AppColors.muted, fontSize: 14)),
         ],
       ]),
     );
@@ -267,7 +267,7 @@ class _EstimateCardState extends State<_EstimateCard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
           o.fulfilment == Fulfilment.delivery ? 'Estimated delivery time' : 'Estimated pickup time',
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         gap4,
         TextField(
@@ -283,7 +283,7 @@ class _EstimateCardState extends State<_EstimateCard> {
             ActionChip(label: Text(s), onPressed: o.status.isFinal ? null : () => setState(() => _estimate.text = s)),
         ]),
         gap12,
-        const Text('Delay / update message for the customer (optional)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+        const Text('Delay / update message for the customer (optional)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
         gap4,
         TextField(
           controller: _delay,
@@ -397,7 +397,7 @@ class _PaymentCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InfoRow(label: 'Method', value: o.paymentMethod.label),
         Row(children: [
-          const Expanded(child: Text('Status', style: TextStyle(color: AppColors.textMuted))),
+          const Expanded(child: Text('Status', style: TextStyle(color: AppColors.muted))),
           PaymentStatusBadge(o.paymentStatus),
         ]),
         gap8,
@@ -435,12 +435,12 @@ class _RunnerCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(8)),
-          child: SelectableText(msg, style: const TextStyle(fontSize: 13)),
+          decoration: BoxDecoration(color: AppColors.sage, borderRadius: BorderRadius.circular(8)),
+          child: SelectableText(msg, style: const TextStyle(fontSize: 14)),
         ),
         gap8,
         const Text('WhatsApp opens with this message. You choose the runner and press send – nothing is sent automatically.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            style: TextStyle(color: AppColors.muted, fontSize: 14)),
         gap8,
         Wrap(spacing: 8, runSpacing: 8, children: [
           FilledButton.icon(

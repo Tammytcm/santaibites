@@ -18,11 +18,6 @@ class AppConfig {
   static const int authEmulatorPort = 9099;
   static const int firestoreEmulatorPort = 8080;
 
-  /// Shows the "Customer site | Admin portal" switch from the storyboard.
-  /// Useful for demonstrations and usability testing. Set to false for a
-  /// customer-only public launch: --dart-define=SHOW_PREVIEW_SWITCH=false
-  static const bool showPreviewSwitch = bool.fromEnvironment('SHOW_PREVIEW_SWITCH', defaultValue: true);
-
   /// How many recent orders the admin screens load (newest first).
   static const int adminOrderLimit = 300;
 }

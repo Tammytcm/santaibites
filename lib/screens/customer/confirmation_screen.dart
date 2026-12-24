@@ -26,40 +26,40 @@ class ConfirmationScreen extends StatelessWidget {
         Card(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppColors.border),
+            side: const BorderSide(color: AppColors.line),
           ),
           child: Container(
-            decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.primary, width: 4))),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.darkGreen, width: 4))),
             padding: const EdgeInsets.all(20),
             child: Column(children: [
               Semantics(
                 liveRegion: true,
                 label: 'Order submitted successfully',
-                child: const Icon(Icons.check_circle, color: AppColors.success, size: 48),
+                child: const Icon(Icons.check_circle, color: AppColors.darkGreen, size: 48),
               ),
               gap8,
               Text('ORDER SUBMITTED', style: Theme.of(context).textTheme.labelSmall),
               gap4,
               Text('Thanks, ${o.customerName.split(' ').first}!',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textMuted)),
+                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: AppColors.muted)),
               gap8,
               Text(
                 o.status == OrderStatus.submitted
                     ? 'Your order has reached Santai Bites. It is NOT accepted yet – we will update its status here once it is reviewed.'
                     : o.status.customerDescription,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textMuted),
+                style: const TextStyle(color: AppColors.muted),
               ),
               const Divider(height: 28),
               const Text('YOUR ORDER REFERENCE',
-                  style: TextStyle(fontSize: 12, letterSpacing: 1, fontWeight: FontWeight.w800, color: AppColors.textDark)),
-              SelectableText(o.ref, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.text)),
+              SelectableText(o.ref, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600, color: AppColors.darkGreen)),
               gap4,
               OrderStatusBadge(o.status),
               gap8,
               Text('Estimated fulfilment: ${o.customerEstimate}',
-                  textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
+                  textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
               gap16,
               SizedBox(
                 width: double.infinity,
@@ -98,7 +98,7 @@ class _RecordedDetails extends StatelessWidget {
         for (final l in o.lines) ...[
           InfoRow(label: '${l.qty} × ${l.name}', value: Money.format(l.lineTotalSen)),
           if (l.note.isNotEmpty)
-            Text('Note: ${l.lineNote.text}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontStyle: FontStyle.italic)),
+            Text('Note: ${l.lineNote.text}', style: const TextStyle(color: AppColors.muted, fontSize: 14, fontStyle: FontStyle.italic)),
         ],
         InfoRow(label: 'Delivery fee', value: Money.format(o.deliveryFeeSen)),
         const Divider(height: 16),
@@ -116,7 +116,7 @@ class _RecordedDetails extends StatelessWidget {
         InfoRow(label: 'Order placed', value: MyTime.friendly(o.createdAt)),
         gap8,
         const Text('Something wrong? Contact Santai Bites on WhatsApp with your order reference.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            style: TextStyle(color: AppColors.muted, fontSize: 14)),
       ]),
     );
   }

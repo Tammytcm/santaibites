@@ -15,9 +15,9 @@ class BusinessStatusPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = settings.status;
     final (colour, icon) = switch (s) {
-      BusinessStatus.open => (AppColors.success, Icons.check_circle),
-      BusinessStatus.paused => (AppColors.warning, Icons.pause_circle),
-      BusinessStatus.closed => (AppColors.danger, Icons.do_not_disturb_on),
+      BusinessStatus.open => (AppColors.darkGreen, Icons.check_circle),
+      BusinessStatus.paused => (AppColors.text, Icons.pause_circle),
+      BusinessStatus.closed => (AppColors.red, Icons.do_not_disturb_on),
     };
     final detail = s == BusinessStatus.open
         ? 'Taking orders now${settings.prepTime.isNotEmpty ? ' · Typical prep ${settings.prepTime}' : ''}'
@@ -28,26 +28,26 @@ class BusinessStatusPanel extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cream,
+          color: AppColors.sage,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.borderWarm),
+          border: Border.all(color: AppColors.line),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, color: colour, size: 24),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.headline, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textDark)),
+              Text(s.headline, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: AppColors.text)),
               const SizedBox(height: 2),
-              Text(detail, style: const TextStyle(color: AppColors.textMuted, fontSize: 13.5)),
+              Text(detail, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
               if (!compact && settings.operatingHours.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Row(children: [
-                  const Icon(Icons.schedule, size: 14, color: AppColors.textMuted),
+                  const Icon(Icons.schedule, size: 14, color: AppColors.muted),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text('Operating hours: ${settings.operatingHours}',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                        style: const TextStyle(color: AppColors.muted, fontSize: 14)),
                   ),
                 ]),
               ],

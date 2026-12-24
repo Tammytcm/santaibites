@@ -168,13 +168,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   maxLines: 2,
                   maxLength: 200,
                 ),
-              const Text('These options are shown on the customer checkout page.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+              const Text('These options are shown on the customer checkout page.', style: TextStyle(color: AppColors.muted, fontSize: 14)),
             ]),
           ),
           gap12,
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('These are demo settings', style: TextStyle(fontWeight: FontWeight.w700)),
+            title: const Text('These are demo settings', style: TextStyle(fontWeight: FontWeight.w600)),
             subtitle: const Text('When on, "Load / reset demo data" may overwrite them. Turn off once you enter real details.'),
             value: _isDemo,
             onChanged: (v) => setState(() => _isDemo = v),
@@ -191,7 +191,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (session.displayName.isNotEmpty) InfoRow(label: 'Name', value: session.displayName),
           gap8,
           const Text('Operators are added by the owner in the Firebase Console (Authentication + operators collection). '
-              'See docs/FIREBASE_SETUP.md.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+              'See docs/FIREBASE_SETUP.md.', style: TextStyle(color: AppColors.muted, fontSize: 14)),
           gap8,
           Wrap(spacing: 8, runSpacing: 8, children: [
             OutlinedButton.icon(
@@ -220,12 +220,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             AppConfig.useEmulator
                 ? 'You are in DEMO MODE (local emulator). Nothing here touches a real database.'
                 : 'You are connected to the real Firebase project.',
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           gap4,
-          const Text('Loads a fictional menu, business settings and 4 sample orders, all marked as demo data. '
+          const Text('Loads a fictional menu, business settings and 10 sample orders, all marked as demo data. '
               'Removing demo data deletes ONLY items marked as demo – real menu items and real customer orders are never deleted.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              style: TextStyle(color: AppColors.muted, fontSize: 14)),
           gap12,
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton.icon(
@@ -248,7 +248,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: const Text('Load / reset demo data'),
             ),
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: AppColors.dangerBorder)),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.red, side: const BorderSide(color: AppColors.red)),
               onPressed: _busy
                   ? null
                   : () async {

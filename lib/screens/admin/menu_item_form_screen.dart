@@ -18,14 +18,13 @@ import '../../widgets/states.dart';
 
 /// Photos bundled in assets/images/menu/ (add your files there, then list them here).
 const bundledPhotos = <String, String>{
-  '': 'No photo (drawn placeholder)',
-  'original_lokching.jpg': 'Original lokching',
-  'spicy_chicken_skewers.jpg': 'Chicken skewers',
-  'sausage_lokching.jpg': 'Sausage lokching',
-  'loaded_curly_fries.jpg': 'Curly fries',
-  'cheesy_potato_wedges.jpg': 'Potato wedges',
-  'classic_mojito.jpg': 'Classic mojito',
-  'strawberry_mojito.jpg': 'Strawberry mojito',
+  '': 'No photo',
+  'potato_spring.jpg': 'Potato Spring',
+  'loaded_fries.jpg': 'Loaded Fries',
+  'blue_lemon_sparkle.jpg': 'Blue Lemon Sparkle',
+  'strawberry_sparkle.jpg': 'Strawberry Sparkle',
+  'berry_soda.jpg': 'Berry Soda',
+  'apple_spark.jpg': 'Apple Spark',
 };
 
 /// Add / edit menu item (Figure 13) – FR-09, FR-10.
@@ -163,7 +162,7 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
                   validator: (v) => Validators.required(v, 'Item name', max: 60)),
               ResponsiveGrid(minItemWidth: 220, children: [
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Category *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Text('Category *', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   gap4,
                   DropdownButtonFormField<MenuCategory>(
                     initialValue: _category,
@@ -183,8 +182,8 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
                   validator: (v) {
                     final sen = Money.parseToSen(v ?? '');
                     if (sen == null) return 'Enter a price like 2.50';
-                    if (sen <= 0) return 'Price must be more than RM 0.00';
-                    if (sen > 100000) return 'Price looks too high (max RM 1000)';
+                    if (sen <= 0) return 'Price must be more than RM0';
+                    if (sen > 100000) return 'Price looks too high (max RM1000)';
                     return null;
                   },
                 ),
@@ -194,7 +193,7 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     'Price change: ${Money.format(_original!.priceSen)} → ${Money.format(price)}. Existing orders keep their original price.',
-                    style: const TextStyle(color: AppColors.warning, fontSize: 12.5, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
               LabeledField(label: 'Description', required: true, controller: _description, maxLines: 3, maxLength: 300,
@@ -215,7 +214,7 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
                   },
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Product photo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Text('Product photo', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   gap4,
                   DropdownButtonFormField<String>(
                     initialValue: _photo,
@@ -245,21 +244,21 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
               gap12,
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Available to order', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: const Text('Available to order', style: TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: const Text('Switch off when sold out.'),
                 value: _available,
                 onChanged: (v) => setState(() => _available = v),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Visible to customers', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: const Text('Visible to customers', style: TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: const Text('Hide items you no longer sell (kept for order history).'),
                 value: _visible,
                 onChanged: (v) => setState(() => _visible = v),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Show under "Popular right now"', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: const Text('Show under "Best sellers"', style: TextStyle(fontWeight: FontWeight.w600)),
                 value: _featured,
                 onChanged: (v) => setState(() => _featured = v),
               ),

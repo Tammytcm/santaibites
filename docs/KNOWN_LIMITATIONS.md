@@ -48,9 +48,8 @@ should be reported honestly in any evaluation.
 9. **Product photos are placeholders.** Real photos must be added by the team
    to `assets/images/menu/` (see the README there). Until then each item shows
    a drawn category placeholder. External image URLs (https) also work.
-10. **The "Customer site | Admin portal" switch** from the storyboard is shown
-    for prototype testing. Hide it for a public launch with
-    `--dart-define=SHOW_PREVIEW_SWITCH=false`.
+10. **There is no link from the customer site to the admin site.** Operators
+    open `/admin` themselves.
 11. **Times are shown in Malaysian time (UTC+8)** regardless of the device's
     time zone. Operating hours are display text. The shop does not
     open or close automatically; the operator sets Open / Paused / Closed.

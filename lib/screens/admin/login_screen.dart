@@ -56,16 +56,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     final session = context.watch<OperatorSession>();
     return PageBody(maxWidth: 480, children: [
       gap16,
-      const Icon(Icons.kebab_dining, size: 44, color: AppColors.primary),
-      gap8,
-      Text('ADMIN PORTAL', textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelSmall),
-      gap4,
       Semantics(
         header: true,
-        child: Text('Sign in to manage orders', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+        child: Text('Admin sign in', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
       ),
       gap4,
-      const Text('Authorised Santai Bites operators only.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted)),
+      const Text('For the Santai Bites team only.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
       gap16,
       if (session.state == OperatorState.notAuthorised) ...[
         const NoticeBox(
@@ -112,7 +108,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   onPressed: _busy ? null : _signIn,
                   child: _busy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Text('Sign in  →'),
+                      : const Text('Sign in'),
                 ),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -123,14 +119,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 ),
                 if (AppConfig.useEmulator)
                   const Text('Demo mode: use the operator account created by tools/create_demo_operator.mjs.',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                      style: TextStyle(color: AppColors.muted, fontSize: 14)),
               ]),
             ),
           ),
         ),
       ),
-      gap12,
-      OutlinedButton(onPressed: () => context.go('/'), child: const Text('Return to customer site')),
     ]);
   }
 }

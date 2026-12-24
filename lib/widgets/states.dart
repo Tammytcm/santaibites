@@ -17,7 +17,7 @@ class LoadingView extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const SizedBox(width: 32, height: 32, child: CircularProgressIndicator(strokeWidth: 3)),
               const SizedBox(height: 12),
-              Text(message, style: const TextStyle(color: AppColors.textMuted)),
+              Text(message, style: const TextStyle(color: AppColors.muted)),
             ]),
           ),
         ),
@@ -38,8 +38,8 @@ class EmptyView extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
-            child: Icon(icon, size: 36, color: AppColors.primary),
+            decoration: const BoxDecoration(color: AppColors.sage, shape: BoxShape.circle),
+            child: Icon(icon, size: 36, color: AppColors.darkGreen),
           ),
           const SizedBox(height: 14),
           Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
@@ -63,7 +63,7 @@ class ErrorView extends StatelessWidget {
         child: Semantics(
           liveRegion: true,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.error_outline, size: 40, color: AppColors.danger),
+            const Icon(Icons.error_outline, size: 40, color: AppColors.red),
             const SizedBox(height: 12),
             Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
@@ -87,7 +87,7 @@ void showMessage(BuildContext context, String message, {bool error = false}) {
         const SizedBox(width: 10),
         Expanded(child: Text(message)),
       ]),
-      backgroundColor: error ? AppColors.danger : AppColors.textDark,
+      backgroundColor: error ? AppColors.red : AppColors.text,
       duration: Duration(seconds: error ? 6 : 3),
     ));
 }

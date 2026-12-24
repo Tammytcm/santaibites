@@ -54,9 +54,9 @@ class OrderTrackingBody extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('ORDER NUMBER', style: TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
-            SelectableText(o.ref, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primary)),
-            Text('${MyTime.friendly(o.createdAt)} · ${o.fulfilment.label}', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            const Text('ORDER NUMBER', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            SelectableText(o.ref, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.darkGreen)),
+            Text('${MyTime.friendly(o.createdAt)} · ${o.fulfilment.label}', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
             gap8,
             OrderStatusBadge(o.status),
             gap8,
@@ -70,23 +70,23 @@ class OrderTrackingBody extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(
                     o.fulfilment == Fulfilment.delivery ? 'CURRENT ESTIMATE (DELIVERY)' : 'CURRENT ESTIMATE (PICKUP)',
-                    style: const TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted),
                   ),
                   Semantics(
                     liveRegion: true,
                     child: Text(o.customerEstimate,
-                        style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w800)),
+                        style: const TextStyle(color: AppColors.darkGreen, fontSize: 18, fontWeight: FontWeight.w600)),
                   ),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                const Text('ORDER TOTAL', style: TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
-                Text(Money.format(o.totalSen), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                const Text('ORDER TOTAL', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                Text(Money.format(o.totalSen), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
               ]),
             ]),
             gap8,
             Text('Last updated: ${MyTime.friendly(o.updatedAt ?? o.createdAt)}',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                style: const TextStyle(color: AppColors.muted, fontSize: 14)),
           ]),
         ),
       ),
@@ -132,13 +132,13 @@ class OrderTrackingBody extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           InfoRow(label: 'Method', value: o.paymentMethod.label),
           Row(children: [
-            const Expanded(child: Text('Status', style: TextStyle(color: AppColors.textMuted))),
+            const Expanded(child: Text('Status', style: TextStyle(color: AppColors.muted))),
             PaymentStatusBadge(o.paymentStatus),
           ]),
           if (o.paymentMethod == PaymentMethod.duitNow && o.paymentStatus == PaymentStatus.pending && settings.duitNowDetails.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(settings.duitNowDetails, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+              child: Text(settings.duitNowDetails, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
             ),
         ]),
       ),

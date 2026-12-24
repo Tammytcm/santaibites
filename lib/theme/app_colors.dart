@@ -1,65 +1,47 @@
 import 'package:flutter/widgets.dart';
 
-/// All colours used in Santai Bites.
-///
-/// Values are taken from the storyboard annotations in the proposal
-/// (Section 8.0, Figures 8–27). Change a colour here and it changes
-/// everywhere in the app.
+/// All colours used in Santai Bites (final design, December 2026).
+/// Change a colour here and it changes everywhere in the app.
 class AppColors {
   AppColors._();
 
-  /// Primary orange: buttons, active tabs, prices, links (#E05A2B).
-  static const primary = Color(0xFFE05A2B);
+  /// Headings, borders, selected tab, links.
+  static const darkGreen = Color(0xFF12301A);
 
-  /// Darker orange used for pressed/hover states (derived, not in storyboard).
-  static const primaryDark = Color(0xFFB8461F);
+  /// Main buttons.
+  static const olive = Color(0xFF4C5A27);
 
-  /// Dark brown: headings and important text (#5C230A).
-  static const textDark = Color(0xFF5C230A);
+  /// Page background.
+  static const paper = Color(0xFFF3EAD5);
 
-  /// Muted brown: labels, secondary text (#7C6554).
-  static const textMuted = Color(0xFF7C6554);
+  /// Header and admin sidebar.
+  static const tan = Color(0xFFE3D3AE);
 
-  /// Cream background used for notice boxes and header chips (#FDF8F3).
-  static const cream = Color(0xFFFDF8F3);
+  /// Cards and secondary buttons.
+  static const card = Color(0xFFFFFAF0);
 
-  /// Page background (slightly warmer off-white).
-  static const background = Color(0xFFFFFBF7);
+  /// Selected option, information box.
+  static const sage = Color(0xFFDDE2BC);
 
-  /// White content cards.
-  static const surface = Color(0xFFFFFFFF);
+  /// Body text.
+  static const text = Color(0xFF3D2B1A);
 
-  /// Card and input border (#E5E7EB).
-  static const border = Color(0xFFE5E7EB);
+  /// Small text, input border.
+  static const muted = Color(0xFF5E4A33);
 
-  /// Warm border for notice boxes (derived).
-  static const borderWarm = Color(0xFFF3DCCB);
+  /// Dividers, border of an option that is not selected.
+  static const line = Color(0xFFB9A67C);
 
-  /// Success / available badge (#E6F4EA background, #1E7E34 text).
-  static const successBg = Color(0xFFE6F4EA);
-  static const success = Color(0xFF1E7E34);
+  /// New label, customer choice.
+  static const yellow = Color(0xFFF2CF7A);
 
-  /// Reject / error (#FDF0ED background, #F8C8C0 border, #B84A3A text).
-  static const dangerBg = Color(0xFFFDF0ED);
-  static const dangerBorder = Color(0xFFF8C8C0);
-  static const danger = Color(0xFFB84A3A);
+  /// Accepted label, order note.
+  static const lightYellow = Color(0xFFF6E3B0);
 
-  /// Warning / "New" badge (derived from cream + amber).
-  static const warningBg = Color(0xFFFFF1DC);
-  static const warning = Color(0xFF8A5300);
+  /// Reject, cancel, delete, sold out.
+  static const red = Color(0xFF8A2B1D);
 
-  /// Info badge (e.g. Preparing) – blue tint seen in Figure 10.
-  static const infoBg = Color(0xFFE8F0FE);
-  static const info = Color(0xFF1F4E9E);
-
-  /// Purple badge (Out for delivery) – seen in Figure 10.
-  static const purpleBg = Color(0xFFF1E8FD);
-  static const purple = Color(0xFF6A3BB0);
-
-  /// Neutral grey badge (hidden / cancelled).
-  static const neutralBg = Color(0xFFF1F1F1);
-  static const neutral = Color(0xFF555555);
-
-  /// Timeline connecting line (#202020 in Figure 25).
-  static const timelineLine = Color(0xFF202020);
+  /// Behind photos of drinks, and the box of an item without a photo.
+  static const photoBackground = Color(0xFFD8C49D);
+  static const noPhoto = Color(0xFFDBCBA9);
 }

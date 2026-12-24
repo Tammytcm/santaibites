@@ -113,7 +113,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (AppConfig.useEmulator) ...[
         gap12,
         const Text('Demo mode: no real email is sent. The link appears in the Emulator UI (http://localhost:4000/auth).',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            style: TextStyle(color: AppColors.muted, fontSize: 14)),
       ],
     ]);
   }

@@ -37,7 +37,7 @@ class _MenuManagementScreenState extends State<MenuManagementScreen> {
       Row(children: [
         Expanded(
           child: Text('${data.menu.length} menu items · ${categories.length} categories',
-              style: const TextStyle(color: AppColors.textMuted)),
+              style: const TextStyle(color: AppColors.muted)),
         ),
         FilledButton.icon(onPressed: () => context.go('/admin/menu/new'), icon: const Icon(Icons.add), label: const Text('Add item')),
       ]),
@@ -92,9 +92,9 @@ class _AdminMenuRow extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(item.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textMuted)),
+            Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: AppColors.muted)),
             Text('${item.category.label} · ${Money.format(item.priceSen)} · Stock: ${item.stock ?? 'not tracked'}${item.isDemo ? ' · demo' : ''}',
-                style: const TextStyle(fontSize: 13)),
+                style: const TextStyle(fontSize: 14)),
             gap4,
             Wrap(spacing: 6, runSpacing: 6, children: [
               soldOut
@@ -103,7 +103,7 @@ class _AdminMenuRow extends StatelessWidget {
               item.visible
                   ? const AppBadge(label: 'Visible', tone: BadgeTone.neutral, icon: Icons.visibility)
                   : const AppBadge(label: 'Hidden', tone: BadgeTone.warning, icon: Icons.visibility_off),
-              if (item.featured) const AppBadge(label: 'Popular', tone: BadgeTone.brand, icon: Icons.star),
+              if (item.featured) const AppBadge(label: 'Best seller', tone: BadgeTone.ready, icon: Icons.star),
             ]),
             gap8,
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -112,7 +112,7 @@ class _AdminMenuRow extends StatelessWidget {
                 OutlinedButton(onPressed: () => context.go('/admin/menu/${item.id}'), child: const Text('Restock'))
               else
                 OutlinedButton(
-                  style: OutlinedButton.styleFrom(backgroundColor: soldOut ? AppColors.successBg : AppColors.cream),
+                  style: OutlinedButton.styleFrom(backgroundColor: soldOut ? AppColors.sage : AppColors.sage),
                   onPressed: () => _set(context,
                       available: soldOut,
                       done: soldOut ? '${item.name} is available again.' : '${item.name} marked sold out. Customers see it immediately.'),
