@@ -19,6 +19,7 @@ class ProductImage extends StatelessWidget {
     this.fill = false,
     this.radius = 8,
     this.greyedOut = false,
+    this.smallPlaceholder = false,
   });
 
   final String name;
@@ -38,9 +39,12 @@ class ProductImage extends StatelessWidget {
   final double radius;
   final bool greyedOut;
 
+  /// Write "Photo needed" also in a small square (admin menu).
+  final bool smallPlaceholder;
+
   @override
   Widget build(BuildContext context) {
-    Widget placeholder() => _Placeholder(compact: (size ?? 200) < 100);
+    Widget placeholder() => _Placeholder(compact: (size ?? 200) < 100, small: smallPlaceholder);
     // Show the whole cup of a drink; other photos fill the box.
     final fit = category == MenuCategory.drinks && !fill ? BoxFit.contain : BoxFit.cover;
 
@@ -79,14 +83,19 @@ class ProductImage extends StatelessWidget {
 }
 
 class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.compact});
+  const _Placeholder({required this.compact, required this.small});
   final bool compact;
+  final bool small;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
         color: AppColors.noPhoto,
         child: SizedBox.expand(
-          child: compact ? null : const Center(child: Text('Photo needed', style: TextStyle(fontSize: 14))),
+          child: compact && !small
+              ? null
+              : Center(
+                  child: Text(small ? 'Photo\nneeded' : 'Photo needed',
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: small ? 1.15 : null))),
         ),
       );
 }

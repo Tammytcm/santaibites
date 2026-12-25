@@ -42,6 +42,13 @@ class MyTime {
     return 'Today, ${DateFormat('h:mm a').format(local)}';
   }
 
+  /// "4:45 PM", or "20 December, 4:45 PM" for another day (admin lists).
+  static String short(DateTime? t, {DateTime? now}) {
+    if (t == null) return 'Just now';
+    final day = orderDay(t, now: now);
+    return day.startsWith('Today') ? time(t) : '$day, ${time(t)}';
+  }
+
   /// "2026-12-08 10:42" for CSV files.
   static String iso(DateTime? t) => t == null ? '' : DateFormat('yyyy-MM-dd HH:mm').format(toMalaysia(t));
 }

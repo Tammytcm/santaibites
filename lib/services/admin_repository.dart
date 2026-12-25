@@ -75,9 +75,10 @@ class AdminRepository {
   /// Old orders keep their own copy of name and price, so history is safe.
   Future<void> deleteMenuItem(String id) => _menu.doc(id).delete();
 
-  Future<void> setMenuFlags(String id, {bool? available, bool? visible}) => _menu.doc(id).update({
-        'available': ?available,
-        'visible': ?visible,
+  /// Sold out also means 0 left, when the stock is counted.
+  Future<void> markSoldOut(MenuItem item) => _menu.doc(item.id).update({
+        'available': false,
+        if (item.tracksStock) 'stock': 0,
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
@@ -192,13 +193,9 @@ class AdminRepository {
         });
       });
 
-  Future<void> updateOrderInfo(String orderId,
-          {String? estimate, String? delayMessage, String? operatorNote, PaymentStatus? paymentStatus}) =>
-      _orders.doc(orderId).update({
-        'estimate': ?estimate?.trim(),
-        'delayMessage': ?delayMessage?.trim(),
-        'operatorNote': ?operatorNote?.trim(),
-        'paymentStatus': ?paymentStatus?.id,
+  /// Correct the payment by hand, also after delivery.
+  Future<void> setPayment(String orderId, PaymentStatus status) => _orders.doc(orderId).update({
+        'paymentStatus': status.id,
         'updatedAt': FieldValue.serverTimestamp(),
       });
 }

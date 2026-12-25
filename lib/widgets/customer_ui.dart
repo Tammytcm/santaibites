@@ -217,6 +217,59 @@ class FulfilmentPicker extends StatelessWidget {
       ]);
 }
 
+/// Button for tabs and choices: dark green when selected, dashed border for
+/// "+ Write a request", "+ New category" and so on.
+class PillButton extends StatelessWidget {
+  const PillButton({super.key, required this.label, required this.onPressed, this.selected, this.dashed = false});
+  final String label;
+  final VoidCallback onPressed;
+
+  /// null = not something that can be selected.
+  final bool? selected;
+  final bool dashed;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = selected ?? false;
+    final button = OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(AppSpacing.minTouch, AppSpacing.minTouch),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        backgroundColor: on ? AppColors.darkGreen : (dashed ? Colors.transparent : AppColors.card),
+        foregroundColor: on ? Colors.white : AppColors.darkGreen,
+        side: dashed ? BorderSide.none : null,
+      ),
+      onPressed: onPressed,
+      child: Text(label),
+    );
+    return Semantics(
+      toggled: selected,
+      child: dashed ? CustomPaint(foregroundPainter: const _DashedBorder(), child: button) : button,
+    );
+  }
+}
+
+class _DashedBorder extends CustomPainter {
+  const _DashedBorder();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.darkGreen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = AppSpacing.border;
+    final box = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), const Radius.circular(AppSpacing.radiusSm));
+    for (final m in (Path()..addRRect(box)).computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 7) {
+        canvas.drawPath(m.extractPath(d, d + 4), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorder old) => false;
+}
+
 /// Square − or + button.
 class SquareButton extends StatelessWidget {
   const SquareButton({super.key, required this.icon, required this.label, required this.onPressed, this.size = 44, this.plain = false});
@@ -340,6 +393,11 @@ class CustomerField extends StatelessWidget {
     this.onChanged,
     this.enabled = true,
     this.focusNode,
+    this.formatters = const [],
+    this.obscureText = false,
+    this.autofocus = false,
+    this.suffix,
+    this.onSubmitted,
   });
 
   final String label;
@@ -354,6 +412,11 @@ class CustomerField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final bool enabled;
   final FocusNode? focusNode;
+  final List<TextInputFormatter> formatters;
+  final bool obscureText;
+  final bool autofocus;
+  final Widget? suffix;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -366,17 +429,22 @@ class CustomerField extends StatelessWidget {
             focusNode: focusNode,
             validator: validator,
             maxLines: tall ? 2 : 1,
-            inputFormatters: [if (maxLength != null) LengthLimitingTextInputFormatter(maxLength)],
+            inputFormatters: [...formatters, if (maxLength != null) LengthLimitingTextInputFormatter(maxLength)],
+            obscureText: obscureText,
+            autofocus: autofocus,
+            onFieldSubmitted: onSubmitted,
             keyboardType: keyboardType,
             autofillHints: autofillHints,
             onChanged: onChanged,
             enabled: enabled,
-            textInputAction: tall ? null : TextInputAction.next,
+            style: enabled ? null : const TextStyle(color: AppColors.muted),
+            textInputAction: tall ? null : (onSubmitted == null ? TextInputAction.next : TextInputAction.done),
             autovalidateMode: AutovalidateMode.onUserInteraction,
             decoration: InputDecoration(
               hintText: hint,
               hintMaxLines: 2,
               errorMaxLines: 3,
+              suffixIcon: suffix,
               contentPadding: tall ? const EdgeInsets.fromLTRB(14, 12, 14, 27) : const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             ),
           ),
@@ -398,11 +466,28 @@ class StatusLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg) = AppBadge.colours(tone);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
       child: Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: fg)),
     );
   }
+}
+
+/// White label with a red border: Sold out, Cancelled, Rejected (admin site).
+class RedLabel extends StatelessWidget {
+  const RedLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1.5),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          border: Border.all(color: AppColors.red, width: AppSpacing.border),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.red)),
+      );
 }
 
 /// Green circle with a tick.

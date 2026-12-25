@@ -78,7 +78,7 @@ void main() {
     test('WhatsApp and CSV show choices and request on one line', () {
       final o = order(OrderStatus.accepted, [oline('a', 2, note: 'No cheese\nCut in half'), oline('b', 1)]);
       expect(o.itemsDetail, '2 × Item a (No cheese – "Cut in half") · 1 × Item b');
-      expect(WhatsApp.runnerMessage(o), contains(o.itemsDetail));
+      expect(WhatsApp.runnerMessage(o), contains('2 × Item a, NO CHEESE, “Cut in half”'));
       expect(CsvBuilder.build([o]), contains('2 × Item a (No cheese – ""Cut in half"") · 1 × Item b'));
     });
   });

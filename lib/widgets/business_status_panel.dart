@@ -26,12 +26,21 @@ class BusinessStatusPanel extends StatelessWidget {
     return s.prepTime.isEmpty ? ways : '$ways Ready in about ${s.prepTime}.';
   }
 
+  /// "We are open until 11 PM", "Too busy right now" or "We are closed".
+  static String headlineOf(BusinessSettings s) {
+    final closing = s.status == BusinessStatus.open ? OpeningHours.closingTime(s.operatingHours) : null;
+    return closing == null ? s.status.headline : '${s.status.headline} until $closing';
+  }
+
+  /// The same in one line, for the admin site.
+  static String customersSee(BusinessSettings s) =>
+      s.status == BusinessStatus.open ? headlineOf(s) : '${s.status.headline}. ${s.status.customerMessage}';
+
   @override
   Widget build(BuildContext context) {
     final status = settings.status;
-    final closing = OpeningHours.closingTime(settings.operatingHours);
     final open = status == BusinessStatus.open;
-    final headline = open && closing != null ? '${status.headline} until $closing' : status.headline;
+    final headline = headlineOf(settings);
     return Semantics(
       liveRegion: true,
       container: true,

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../state/admin_data.dart';
 import '../state/cart_controller.dart';
 import '../state/shop_data.dart';
 import '../theme/app_colors.dart';
@@ -218,7 +219,7 @@ class AdminShell extends StatelessWidget {
 
   static const tabs = [
     NavTab('Dashboard', '/admin'),
-    NavTab('Orders', '/admin/orders', matchPrefixes: ['/admin/orders', '/admin/delivery']),
+    NavTab('Orders', '/admin/orders', matchPrefixes: ['/admin/orders']),
     NavTab('Menu', '/admin/menu', matchPrefixes: ['/admin/menu']),
     NavTab('Business', '/admin/business'),
     NavTab('Records', '/admin/records'),
@@ -228,12 +229,14 @@ class AdminShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= AppSpacing.sidebarFrom;
+    final isDemo = context.select<AdminData, bool>((d) => d.settings.isDemo);
+    final page = PageFooter(text: isDemo ? 'Prototype. Demo menu and prices.' : null, child: child);
     return Scaffold(
       body: SafeArea(
         child: wide
             ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _Sidebar(tabs: tabs, location: location),
-                Expanded(child: child),
+                Expanded(child: page),
               ])
             : Column(children: [
                 _Header(
@@ -241,7 +244,7 @@ class AdminShell extends StatelessWidget {
                   maxWidth: AppSpacing.adminMaxWidth,
                   tabs: _ScrollingTabs(tabs: tabs, location: location),
                 ),
-                Expanded(child: child),
+                Expanded(child: page),
               ]),
       ),
     );

@@ -6,7 +6,6 @@ import '../models/business_settings.dart';
 import '../models/menu_item.dart';
 import '../models/order.dart';
 import '../models/order_status.dart';
-import '../models/payment.dart';
 import '../services/admin_repository.dart';
 import '../utils/firebase_errors.dart';
 import 'operator_session.dart';
@@ -84,20 +83,10 @@ class AdminData extends ChangeNotifier {
     return null;
   }
 
-  // ---------- counts for the dashboard / records ----------
-  List<Order> withStatus(Iterable<OrderStatus> s) => orders.where((o) => s.contains(o.status)).toList();
-
-  List<Order> get newOrders => withStatus([OrderStatus.submitted]);
-  List<Order> get inKitchen => withStatus([OrderStatus.accepted, OrderStatus.preparing]);
-  List<Order> get awaitingFulfilment => withStatus([OrderStatus.readyForDelivery, OrderStatus.readyForPickup]);
-  List<Order> get outForDelivery => withStatus([OrderStatus.outForDelivery]);
+  /// Every order that is not finished.
   List<Order> get active => orders.where((o) => !o.status.isFinal).toList();
-  List<Order> get completed => orders.where((o) => o.status.isCompleted).toList();
-  List<Order> get paid => orders.where((o) => o.paymentStatus == PaymentStatus.paid).toList();
-  List<Order> get paymentPending => orders
-      .where((o) => o.paymentStatus == PaymentStatus.pending && !o.status.isEndedEarly)
-      .toList();
-  List<Order> get cancelledOrRejected => withStatus([OrderStatus.cancelled, OrderStatus.rejected]);
+
+  int count(Iterable<OrderStatus> statuses) => orders.where((o) => statuses.contains(o.status)).length;
 
   @override
   void dispose() {

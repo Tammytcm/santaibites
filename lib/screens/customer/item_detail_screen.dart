@@ -7,7 +7,6 @@ import '../../models/menu_item.dart';
 import '../../state/cart_controller.dart';
 import '../../state/shop_data.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_spacing.dart';
 import '../../utils/money.dart';
 import '../../widgets/badges.dart';
 import '../../widgets/business_status_panel.dart';
@@ -107,8 +106,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         ],
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final c in item.choices)
-            _ToggleButton(label: c, selected: _picked.contains(c), onPressed: () => _toggleChoice(c)),
-          _ToggleButton(
+            PillButton(label: c, selected: _picked.contains(c), onPressed: () => _toggleChoice(c)),
+          PillButton(
             label: _writing ? 'Remove my request' : '+ Write a request',
             dashed: !_writing,
             onPressed: _toggleRequest,
@@ -199,56 +198,4 @@ class _Top extends StatelessWidget {
           ]),
         ),
       ]);
-}
-
-/// Choice button: dark green when selected, dashed border for "+ Write a request".
-class _ToggleButton extends StatelessWidget {
-  const _ToggleButton({required this.label, required this.onPressed, this.selected, this.dashed = false});
-  final String label;
-  final VoidCallback onPressed;
-
-  /// null = not a choice.
-  final bool? selected;
-  final bool dashed;
-
-  @override
-  Widget build(BuildContext context) {
-    final on = selected ?? false;
-    final button = OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(AppSpacing.minTouch, AppSpacing.minTouch),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: on ? AppColors.darkGreen : (dashed ? Colors.transparent : AppColors.card),
-        foregroundColor: on ? Colors.white : AppColors.darkGreen,
-        side: dashed ? BorderSide.none : null,
-      ),
-      onPressed: onPressed,
-      child: Text(label),
-    );
-    return Semantics(
-      toggled: selected,
-      child: dashed ? CustomPaint(foregroundPainter: const _DashedBorder(), child: button) : button,
-    );
-  }
-}
-
-class _DashedBorder extends CustomPainter {
-  const _DashedBorder();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.darkGreen
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = AppSpacing.border;
-    final box = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), const Radius.circular(AppSpacing.radiusSm));
-    for (final m in (Path()..addRRect(box)).computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 7) {
-        canvas.drawPath(m.extractPath(d, d + 4), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorder old) => false;
 }

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../screens/admin/business_screen.dart';
 import '../screens/admin/dashboard_screen.dart';
-import '../screens/admin/delivery_screen.dart';
 import '../screens/admin/forgot_password_screen.dart';
 import '../screens/admin/login_screen.dart';
 import '../screens/admin/menu_item_form_screen.dart';
@@ -122,11 +121,12 @@ GoRouter buildRouter(OperatorSession operator) {
             pageBuilder: (c, s) => page(s, const MenuManagementScreen()),
             routes: [
               GoRoute(path: 'new', pageBuilder: (c, s) => page(s, const MenuItemFormScreen())),
-              GoRoute(path: ':itemId', pageBuilder: (c, s) => page(s, MenuItemFormScreen(itemId: s.pathParameters['itemId']))),
+              GoRoute(path: ':itemId', pageBuilder: (c, s) => page(s, MenuItemFormScreen(
+                  itemId: s.pathParameters['itemId'], markAvailable: s.uri.queryParameters['available'] == '1'))),
             ],
           ),
           GoRoute(path: '/admin/business', pageBuilder: (c, s) => page(s, const BusinessScreen())),
-          GoRoute(path: '/admin/delivery', pageBuilder: (c, s) => page(s, const DeliveryScreen())),
+          GoRoute(path: '/admin/delivery', redirect: (c, s) => '/admin/orders'),
           GoRoute(path: '/admin/records', pageBuilder: (c, s) => page(s, const RecordsScreen())),
           GoRoute(path: '/admin/settings', pageBuilder: (c, s) => page(s, const SettingsScreen())),
         ],

@@ -1,9 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/business_status.dart';
-import '../models/menu_item.dart';
 import '../models/order_status.dart';
-import '../models/payment.dart';
 import '../theme/app_colors.dart';
 
 /// Label colours of the final design.
@@ -79,42 +76,4 @@ class OrderStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       AppBadge(label: status.label, tone: toneOf(status), icon: iconOf(status));
-}
-
-class PaymentStatusBadge extends StatelessWidget {
-  const PaymentStatusBadge(this.status, {super.key});
-  final PaymentStatus status;
-
-  @override
-  Widget build(BuildContext context) => AppBadge(
-        label: status == PaymentStatus.paid ? 'Paid' : 'Payment pending',
-        tone: status == PaymentStatus.paid ? BadgeTone.success : BadgeTone.warning,
-        icon: status == PaymentStatus.paid ? Icons.check : Icons.hourglass_empty,
-      );
-}
-
-class AvailabilityBadge extends StatelessWidget {
-  const AvailabilityBadge(this.item, {super.key});
-  final MenuItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = item.availabilityLabel;
-    if (label == 'Hidden') return const AppBadge(label: 'Hidden', tone: BadgeTone.neutral, icon: Icons.visibility_off);
-    if (label == 'Sold out') return const AppBadge(label: 'Sold out', tone: BadgeTone.danger, icon: Icons.block);
-    if (label.startsWith('Only')) return AppBadge(label: label, tone: BadgeTone.warning, icon: Icons.inventory_2_outlined);
-    return const AppBadge(label: 'Available', tone: BadgeTone.success, icon: Icons.check);
-  }
-}
-
-class BusinessStatusBadge extends StatelessWidget {
-  const BusinessStatusBadge(this.status, {super.key});
-  final BusinessStatus status;
-
-  @override
-  Widget build(BuildContext context) => switch (status) {
-        BusinessStatus.open => const AppBadge(label: 'Accepting orders', tone: BadgeTone.success, icon: Icons.storefront),
-        BusinessStatus.paused => const AppBadge(label: 'Orders paused', tone: BadgeTone.warning, icon: Icons.pause_circle_outline),
-        BusinessStatus.closed => const AppBadge(label: 'Closed', tone: BadgeTone.danger, icon: Icons.do_not_disturb_on_outlined),
-      };
 }

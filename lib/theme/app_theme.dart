@@ -16,6 +16,8 @@ class AppTheme {
   static ThemeData light() {
     final base = ThemeData(
       useMaterial3: true,
+      // Otherwise buttons and fields are 8 px smaller on a computer than on an iPad.
+      visualDensity: VisualDensity.standard,
       fontFamily: bodyFont,
       colorScheme: const ColorScheme.light(
         primary: AppColors.olive,

@@ -59,6 +59,12 @@ class MenuItem {
   /// Can a customer order this item right now?
   bool get canOrder => visible && available && (stock == null || stock! > 0);
 
+  /// Not sold out (also for hidden items).
+  bool get inStock => available && (stock == null || stock! > 0);
+
+  /// The label operators see.
+  String get stockLabel => !inStock ? 'Sold out' : (stock == null ? 'Available' : 'Available, $stock left');
+
   /// The label customers see.
   String get availabilityLabel {
     if (!visible) return 'Hidden';

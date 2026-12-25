@@ -28,6 +28,13 @@ class Validators {
     return d;
   }
 
+  /// "0123456789" -> "012 345 6789", "01112345678" -> "011 1234 5678".
+  static String displayPhone(String v) {
+    final d = normalisePhone(v);
+    if (d.length != 10 && d.length != 11) return v;
+    return '${d.substring(0, 3)} ${d.substring(3, d.length - 4)} ${d.substring(d.length - 4)}';
+  }
+
   /// "0123456789" -> "60123456789" (format used by wa.me links).
   static String toWhatsApp(String v) {
     final d = normalisePhone(v);
