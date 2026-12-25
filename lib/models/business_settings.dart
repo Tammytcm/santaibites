@@ -75,6 +75,15 @@ class BusinessSettings {
   List<PaymentMethod> paymentOptionsFor(Fulfilment f) =>
       PaymentMethod.values.where((m) => paymentEnabled(m) && m.supports(f)).toList();
 
+  /// [wanted], or the other way if that one is switched off. null = none.
+  Fulfilment? usableFulfilment(Fulfilment wanted) {
+    if (fulfilmentEnabled(wanted)) return wanted;
+    for (final f in Fulfilment.values) {
+      if (fulfilmentEnabled(f)) return f;
+    }
+    return null;
+  }
+
   int feeFor(Fulfilment f) => f == Fulfilment.delivery ? deliveryFeeSen : 0;
 
   factory BusinessSettings.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {

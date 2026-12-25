@@ -3,7 +3,8 @@
 This guide takes you from an empty computer to the app running in **demo mode**.
 Demo mode runs entirely on your own computer, using the Firebase Emulator Suite
 and a fake project called `demo-santai-bites`. It needs no Firebase account,
-no billing and no internet once everything is installed.
+and no billing. It does need internet: the browser takes the Flutter engine and
+the Firebase files from Google.
 
 When demo mode works, follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md) to connect
 a real Firebase project.
@@ -159,10 +160,11 @@ flutter run -d chrome --dart-define=USE_EMULATOR=true
 
 Chrome opens the customer site. Then:
 
-1. Click **Admin portal** (top right), sign in with the demo operator.
+1. Open `/admin` (add it to the address in the browser) and sign in with the demo operator.
 2. Go to **Settings → Load / reset demo data → Load demo data**.
-3. Click **Customer site** and place an order. Go back to the admin portal
-   and accept it. The customer page updates by itself.
+3. Open the customer site in a second tab (the same address without `/admin`)
+   and place an order. Accept it in the admin tab. The customer page updates
+   by itself.
 
 Tip: to see the customer and operator side by side, open the customer site in
 a normal window and the admin portal in a second window.
@@ -185,7 +187,7 @@ firebase emulators:start --project demo-santai-bites --import=./emulator-data --
 3. Build and serve:
 
 ```bash
-flutter build web --no-web-resources-cdn --dart-define=USE_EMULATOR=true --dart-define=EMULATOR_HOST=192.168.1.20
+flutter build web --dart-define=USE_EMULATOR=true --dart-define=EMULATOR_HOST=192.168.1.20
 ```
 
 ```bash

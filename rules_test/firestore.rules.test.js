@@ -7,7 +7,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs,
-  runTransaction, serverTimestamp, writeBatch,
+  runTransaction, serverTimestamp, writeBatch, Timestamp,
 } from 'firebase/firestore';
 
 let env;
@@ -220,8 +220,77 @@ test('non-operators signed in with email cannot use admin functions', async () =
   await assertSucceeds(updateDoc(doc(operator(), 'settings', 'business'), { status: 'closed' }));
 });
 
-test('only demo data can be deleted', async () => {
+test('operators can delete any menu item, but never a real order', async () => {
+  await submit(customer(ALICE), ALICE, 'real');
+  await assertFails(deleteDoc(doc(customer(ALICE), 'menu_items', 'hid')));
+  await assertFails(deleteDoc(doc(customer(ALICE), 'menu_items', 'lok')));
   const db = operator();
   await assertSucceeds(deleteDoc(doc(db, 'menu_items', 'lok'))); // isDemo: true
-  await assertFails(deleteDoc(doc(db, 'menu_items', 'hid'))); // real item
+  await assertSucceeds(deleteDoc(doc(db, 'menu_items', 'hid'))); // real item
+  await assertFails(deleteDoc(doc(db, 'orders', 'real')));
+});
+
+test('operators can add a category; customers cannot', async () => {
+  const pasta = { ...menu.lok, name: 'Carbonara', category: 'Pasta' };
+  await assertFails(setDoc(doc(customer(ALICE), 'menu_items', 'pasta'), pasta));
+  const db = operator();
+  await assertSucceeds(setDoc(doc(db, 'menu_items', 'pasta'), pasta));
+  await assertSucceeds(setDoc(doc(db, 'menu_items', 'c30'), { ...pasta, category: 'x'.repeat(30) }));
+  await assertFails(setDoc(doc(db, 'menu_items', 'c31'), { ...pasta, category: 'x'.repeat(31) }));
+  await assertFails(setDoc(doc(db, 'menu_items', 'c0'), { ...pasta, category: '' }));
+  await assertFails(setDoc(doc(db, 'menu_items', 'cn'), { ...pasta, category: 5 }));
+});
+
+test('menu choices and ingredients are checked; old items without them still work', async () => {
+  const db = operator();
+  const ref = doc(db, 'menu_items', 'lok');
+  await assertSucceeds(updateDoc(ref, { available: false })); // old item without the fields
+  await assertSucceeds(updateDoc(ref, { choices: ['No cheese', 'Less spicy'], ingredients: 'Potato, salt' }));
+  await assertSucceeds(updateDoc(ref, { choices: ['1', '2', '3', '4', '5', 'x'.repeat(20)], ingredients: 'x'.repeat(300) }));
+  await assertSucceeds(updateDoc(ref, { choices: [], ingredients: '' }));
+  await assertFails(updateDoc(ref, { choices: ['1', '2', '3', '4', '5', '6', '7'] }));
+  await assertFails(updateDoc(ref, { choices: ['x'.repeat(21)] }));
+  await assertFails(updateDoc(ref, { choices: ['ok', ''] }));
+  await assertFails(updateDoc(ref, { choices: ['No cheese, less spicy'] }));
+  await assertFails(updateDoc(ref, { choices: ['No\ncheese'] }));
+  await assertFails(updateDoc(ref, { choices: ['1', '2', '3', '4', '5', 6] }));
+  await assertFails(updateDoc(ref, { choices: 'No cheese' }));
+  await assertFails(updateDoc(ref, { ingredients: 'x'.repeat(301) }));
+  await assertFails(updateDoc(doc(customer(ALICE), 'menu_items', 'lok'), { choices: ['Free food'] }));
+  await assertFails(updateDoc(doc(customer(ALICE), 'menu_items', 'lok'), { ingredients: 'none' }));
+});
+
+test('estimated time and total delay: operators only, checked values', async () => {
+  const eta = Timestamp.fromDate(new Date());
+  // a customer cannot send them with a new order
+  await assertFails(submit(customer(ALICE), ALICE, 'e0', { etaAt: eta }));
+  await assertFails(submit(customer(ALICE), ALICE, 'e0', { lateMinutes: 0 }));
+  await submit(customer(ALICE), ALICE, 'e1');
+  await assertFails(updateDoc(doc(customer(ALICE), 'orders', 'e1'), { etaAt: eta, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(customer(ALICE), 'orders', 'e1'), { lateMinutes: 10, updatedAt: serverTimestamp() }));
+  const ref = doc(operator(), 'orders', 'e1');
+  const set = (d) => updateDoc(ref, { ...d, updatedAt: serverTimestamp() });
+  await assertSucceeds(set({ status: 'accepted', 'statusTimes.accepted': serverTimestamp(), etaAt: eta, estimate: 'About 5:35 PM', stockDeducted: true }));
+  await assertSucceeds(set({ etaAt: eta, lateMinutes: 15, estimate: 'About 5:50 PM', delayMessage: 'Running 15 minutes late. Sorry for the wait.' }));
+  await assertSucceeds(set({ lateMinutes: 0 }));
+  await assertSucceeds(set({ lateMinutes: 240 }));
+  await assertFails(set({ lateMinutes: 241 }));
+  await assertFails(set({ lateMinutes: -5 }));
+  await assertFails(set({ lateMinutes: 7.5 }));
+  await assertFails(set({ lateMinutes: '15' }));
+  await assertFails(set({ etaAt: 'About 5:35 PM' }));
+});
+
+test('delivered and paid are saved in one write, and payment can be corrected later', async () => {
+  await submit(customer(ALICE), ALICE, 'd1');
+  const ref = doc(operator(), 'orders', 'd1');
+  await assertSucceeds(updateDoc(ref, { status: 'delivered', 'statusTimes.delivered': serverTimestamp(), paymentStatus: 'paid', updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(ref, { paymentStatus: 'pending', updatedAt: serverTimestamp() }));
+});
+
+test('choices and request fit in the note of an order line', async () => {
+  const lines = (note) => ({ items: [{ itemId: 'lok', name: 'Original Lokching', unitPriceSen: 100, qty: 5, note }], subtotalSen: 500, totalSen: 700 });
+  const db = customer(ALICE);
+  await assertFails(submit(db, ALICE, 'n1', lines('x'.repeat(121))));
+  await assertSucceeds(submit(db, ALICE, 'n2', lines(`${'c'.repeat(59)}\n${'r'.repeat(60)}`)));
 });

@@ -6,14 +6,17 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Santai Bites – order lokching skewers, potato snacks and drinks for delivery or self-pickup around Ghedup / UUM.">
-  <meta name="theme-color" content="#E05A2B">
+  <meta name="description" content="Santai Bites – order lokching, potato snacks and mojito for delivery or pick up around Ghedup / UUM.">
+  <meta name="theme-color" content="#E3D3AE">
 
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Santai Bites">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <!-- The Flutter engine and the Firebase files come from Google. -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
   <title>Santai Bites</title>
   <link rel="manifest" href="manifest.json">
@@ -42,8 +45,45 @@
       };
     })();
   </script>
+  <!-- Logo and "Loading..." until the app draws its first page. -->
+  <style>
+    body { margin: 0; background: #F3EAD5; }
+    #loading {
+      position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px; padding: 20px; text-align: center;
+      background: #F3EAD5; color: #12301A; font: 600 18px/1.4 system-ui, sans-serif;
+    }
+    #loading p { margin: 0; }
+    #loading button {
+      min-height: 48px; padding: 0 24px; border: 0; border-radius: 10px;
+      background: #4C5A27; color: #fff; font: inherit; cursor: pointer;
+    }
+  </style>
 </head>
 <body>
+  <div id="loading">
+    <img src="assets/assets/images/logo.webp" width="150" height="155" alt="Santai Bites" fetchpriority="high">
+    <p role="status">Loading...</p>
+    <button type="button" onclick="location.reload()" hidden>Try again</button>
+  </div>
+  <script>
+    (function () {
+      var box = document.getElementById('loading');
+      function failed() { // a file could not be downloaded
+        if (!box) return;
+        box.querySelector('p').textContent = 'The connection is slow. Please check your internet and try again.';
+        box.querySelector('button').hidden = false;
+      }
+      window.addEventListener('unhandledrejection', failed);
+      window.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'SCRIPT') failed();
+      }, true);
+      window.addEventListener('flutter-first-frame', function () {
+        if (box) box.remove();
+        box = null;
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

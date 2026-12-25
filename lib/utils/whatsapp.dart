@@ -1,6 +1,7 @@
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/order.dart';
+import '../models/payment.dart';
 import 'money.dart';
 import 'validators.dart';
 
@@ -21,16 +22,31 @@ class WhatsApp {
   static String customerEnquiry(Order o) =>
       'Hi Santai Bites, I have a question about my order ${o.ref} (${o.customerName}).';
 
-  /// Operator -> runner. Only the information needed for delivery.
-  static String runnerMessage(Order o) {
-    final b = StringBuffer()
-      ..writeln('*Santai Bites delivery – ${o.ref}*')
-      ..writeln('Customer: ${o.customerName}')
-      ..writeln('Contact: ${o.customerPhone}')
-      ..writeln(o.fulfilment.id == 'delivery' ? 'Deliver to: ${o.address}' : 'Pickup at: ${o.pickupLocation}')
-      ..writeln('Items: ${o.itemsSummary}')
-      ..writeln('Collect: ${Money.format(o.totalSen)} (${o.paymentMethod.label} – ${o.paymentStatus.label})');
-    if (o.orderNote.isNotEmpty) b.writeln('Note: ${o.orderNote}');
-    return b.toString().trim();
+  /// Operator -> customer.
+  static String toCustomer(Order o) => 'Hi ${o.customerName}, this is Santai Bites about your order ${o.ref}.';
+
+  /// What the runner has to collect.
+  static String runnerPayment(Order o) {
+    final paid = o.paymentStatus == PaymentStatus.paid;
+    if (o.paymentMethod == PaymentMethod.duitNow) {
+      return paid ? 'Already paid by DuitNow QR' : 'DuitNow not paid yet: ${Money.format(o.totalSen)}';
+    }
+    return paid ? 'Already paid' : 'Collect ${Money.format(o.totalSen)} cash';
   }
+
+  /// The lines between the order number and the payment, also shown in the pop-up.
+  static List<String> runnerDetails(Order o) => [
+        '${o.customerName}, ${Validators.displayPhone(o.customerPhone)}',
+        'Deliver to ${o.address}',
+        for (final l in o.lines)
+          [
+            '${l.qty} × ${l.name}',
+            ...l.lineNote.choices.map((c) => c.toUpperCase()),
+            if (l.lineNote.request.isNotEmpty) '“${l.lineNote.request}”',
+          ].join(', '),
+        if (o.orderNote.isNotEmpty) 'Note: ${o.orderNote}',
+      ];
+
+  /// Operator -> runner. Only the information needed for delivery.
+  static String runnerMessage(Order o) => ['Order ${o.ref}', ...runnerDetails(o), runnerPayment(o)].join('\n');
 }

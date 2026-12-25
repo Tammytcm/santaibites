@@ -35,10 +35,10 @@ const details = CheckoutDetails(
 void main() {
   group('Money (integer sen)', () {
     test('formats RM correctly', () {
-      expect(Money.format(0), 'RM 0.00');
-      expect(Money.format(250), 'RM 2.50');
-      expect(Money.format(1200), 'RM 12.00');
-      expect(Money.format(100005), 'RM 1000.05');
+      expect(Money.format(0), 'RM0');
+      expect(Money.format(250), 'RM2.50');
+      expect(Money.format(1200), 'RM12');
+      expect(Money.format(100005), 'RM1000.05');
     });
     test('parses operator input without floating point errors', () {
       expect(Money.parseToSen('2.5'), 250);

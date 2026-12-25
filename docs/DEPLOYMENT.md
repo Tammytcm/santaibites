@@ -9,18 +9,19 @@ be done, and at least one operator must exist.
 Run in the project folder:
 
 ```bash
-flutter build web --release --no-web-resources-cdn
+flutter build web --release
 ```
 
 - **Do not** add `--dart-define=USE_EMULATOR=true`. That build talks to the
   local emulators, not your real project.
-- `--no-web-resources-cdn` puts Flutter's rendering engine (CanvasKit) inside
-  the build instead of loading it from Google's CDN. The site then depends only
-  on your own Hosting domain.
-- For a customer-only public launch without the storyboard's
-  "Customer site | Admin portal" switch, add
-  `--dart-define=SHOW_PREVIEW_SWITCH=false`. The admin portal is still
-  reachable at `/admin`.
+- **Do not** add `--no-web-resources-cdn` (older versions of this guide did).
+  Without it, the browser takes Flutter's rendering engine (CanvasKit, about
+  1.5 MB) from Google's server `www.gstatic.com`, which was much faster than
+  Firebase Hosting when we measured it. The Firebase files already come from
+  the same server. If a network blocks `www.gstatic.com`, the site cannot start.
+- Customers see no link to the admin site. Operators open `/admin`. The admin
+  code is a separate file (`main.dart.js_1.part.js`) that is downloaded only there.
+- `build/web` may still hold a **demo** build. Always build again before a deploy.
 
 The result is in `build/web/`.
 
@@ -47,12 +48,31 @@ Both addresses also work with `.firebaseapp.com`.
    easy to recognise.
 4. Refresh the browser on a deep link such as `/menu`. It must not show a 404.
    `firebase.json` rewrites all paths to `index.html`.
+5. Open the site on a **phone with mobile data**, in a private window, and write
+   down how long the first screen takes. The times in
+   [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md) were measured in a test, not on the live site.
+6. In Chrome DevTools (F12) → **Network**, check the `Cache-Control` header:
+   `no-cache` on `main.dart.js`, `public, max-age=2592000` on `logo.webp`.
+   The local Hosting emulator does not show these headers, so this can only
+   be confirmed on the live site.
 
 ## 4. Updating the site
 
-Repeat steps 1–2. `index.html` is served with `Cache-Control: no-cache`, so
-visitors get the new version on their next visit. Other files are cached for
-one hour.
+Repeat steps 1–2. Deploy **rules and hosting together**: the redesigned app
+writes fields that the old rules refuse. What the browser may keep is set in
+`firebase.json`:
+
+| Files | `Cache-Control` | Result |
+|---|---|---|
+| Pages, `index.html`, `main.dart.js`, other code, `MaterialIcons-Regular.otf` | `no-cache` | The browser asks every time, so visitors get the newest version |
+| Photos, logo, icons, the Fredoka and Berkshire Swash fonts | 30 days | Not downloaded again |
+
+**A changed photo needs a new file name** (for example `potato_spring_2.jpg`).
+With the same name, visitors may see the old photo for up to 30 days. If you
+add a new page address in `app_router.dart`, add it to the `no-cache` list too.
+
+After the first deploy of the redesign, open `/admin` → **Settings → Load /
+reset demo data**, so that the new menu appears.
 
 To roll back: Firebase Console → **Hosting → Release history** → ⋮ → **Rollback**.
 

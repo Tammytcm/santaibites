@@ -6,11 +6,12 @@ import '../../models/order.dart';
 import '../../services/order_repository.dart';
 import '../../state/customer_session.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
 import '../../utils/firebase_errors.dart';
-import '../../widgets/layout.dart';
-import '../../widgets/order_widgets.dart';
+import '../../utils/money.dart';
+import '../../utils/time_format.dart';
+import '../../widgets/customer_ui.dart';
 import '../../widgets/states.dart';
-import 'order_tracking_screen.dart';
 
 /// Loads this browser's orders (anonymous guest identity).
 class _MyOrdersLoader extends StatefulWidget {
@@ -44,14 +45,27 @@ class _MyOrdersLoaderState extends State<_MyOrdersLoader> {
     }
   }
 
+  Future<void> _retry() async {
+    setState(() {
+      _error = null;
+      _stream = null;
+    });
+    await context.read<OrderRepository>().reconnect();
+    if (mounted) await _start();
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_error != null) return ErrorView(message: _error!, onRetry: _start);
+    if (_error != null) return ErrorView(message: _error!, onRetry: _retry);
     if (_stream == null) return const LoadingView(message: 'Loading your orders…');
     return StreamBuilder<List<Order>>(
       stream: _stream,
       builder: (context, snap) {
-        if (snap.hasError) return ErrorView(message: friendlyError(snap.error!), onRetry: _start);
+        if (snap.hasError) {
+          return isConnectionError(snap.error!)
+              ? SlowView(onRetry: _retry)
+              : ErrorView(message: friendlyError(snap.error!), onRetry: _retry);
+        }
         if (!snap.hasData) return const LoadingView(message: 'Loading your orders…');
         return widget.builder(context, snap.data!);
       },
@@ -59,79 +73,78 @@ class _MyOrdersLoaderState extends State<_MyOrdersLoader> {
   }
 }
 
-Widget _noOrders(BuildContext context) => EmptyView(
-      icon: Icons.receipt_long,
-      title: 'No orders yet',
-      message: 'Orders you place from this browser will appear here so you can follow their progress.',
-      action: FilledButton(onPressed: () => context.go('/menu'), child: const Text('Start an order')),
-    );
-
-const _deviceNote = NoticeBox(
-  message: 'Your orders are linked to this browser (no account needed). '
-      'Using another device, a private window or clearing browser data will hide earlier orders – '
-      'keep your order reference and contact Santai Bites on WhatsApp if needed.',
-);
-
-/// "My order" tab: shows the latest active order in full (Figure 25).
+/// "My order": ongoing orders on top, past orders below. /orders comes here too.
 class MyOrderScreen extends StatelessWidget {
   const MyOrderScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return _MyOrdersLoader(builder: (context, orders) {
-      if (orders.isEmpty) {
-        return PageBody(children: [
-          const PageHeader(eyebrow: 'Order tracking', title: 'My order'),
-          _noOrders(context),
-          _deviceNote,
+  Widget build(BuildContext context) => _MyOrdersLoader(builder: (context, orders) {
+        final ongoing = orders.where((o) => !o.status.isFinal).toList();
+        final past = orders.where((o) => o.status.isFinal).toList();
+        return CustomerPage(children: [
+          const PageTitle('My order'),
+          if (orders.isEmpty) ...[
+            const CustomerCard(children: [
+              Text('No orders yet.'),
+              Text('You only see orders made in this browser.', style: TextStyle(fontSize: 14, color: AppColors.muted)),
+            ]),
+            FilledButton(onPressed: () => context.go('/menu'), child: const Text('See the menu')),
+          ],
+          if (ongoing.isNotEmpty) const CardTitle('Ongoing'),
+          for (final o in ongoing) _OrderCard(order: o),
+          if (past.isNotEmpty)
+            Padding(padding: EdgeInsets.only(top: ongoing.isEmpty ? 0 : 8), child: const CardTitle('Past orders')),
+          for (final o in past) _OrderCard(order: o),
         ]);
-      }
-      final current = orders.firstWhere((o) => !o.status.isFinal, orElse: () => orders.first);
-      final otherActive = orders.where((o) => !o.status.isFinal && o.id != current.id).length;
-      return PageBody(children: [
-        PageHeader(
-          eyebrow: 'Order tracking',
-          title: 'My order',
-          subtitle: current.status.isFinal ? 'Your most recent order.' : 'Order updates are entered by the Santai Bites team.',
-          trailing: TextButton(onPressed: () => context.go('/orders'), child: Text('All orders (${orders.length})')),
-        ),
-        if (otherActive > 0) ...[
-          NoticeBox(
-            message: 'You have $otherActive other active ${otherActive == 1 ? 'order' : 'orders'}.',
-            action: OutlinedButton(onPressed: () => context.go('/orders'), child: const Text('See order history')),
-          ),
-          gap12,
-        ],
-        OrderTrackingBody(order: current),
-      ]);
-    });
-  }
+      });
 }
 
-/// Order history (Figure 26).
-class OrderHistoryScreen extends StatelessWidget {
-  const OrderHistoryScreen({super.key});
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({required this.order});
+  final Order order;
 
   @override
   Widget build(BuildContext context) {
-    return _MyOrdersLoader(builder: (context, orders) {
-      return PageBody(children: [
-        const PageHeader(eyebrow: 'Your orders', title: 'Order history', subtitle: 'Review current and previous orders.'),
-        if (orders.isEmpty)
-          _noOrders(context)
-        else
-          for (final o in orders) ...[
-            OrderCard(order: o, onOpen: () => context.go('/order/${o.id}')),
-            gap12,
-          ],
-        if (orders.isNotEmpty)
-          FilledButton(onPressed: () => context.go('/menu'), child: const Text('Start a new order')),
-        gap16,
-        _deviceNote,
-        gap8,
-        const Text('Times are shown in Malaysian time (MYT).',
-            textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-      ]);
-    });
+    const strong = TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.darkGreen);
+    final o = order;
+    final (timeLabel, time) = orderTime(o);
+    return CustomerCard(children: [
+      Row(children: [
+        Expanded(child: Text(o.ref, style: strong)),
+        const SizedBox(width: 8),
+        StatusLabel.order(o.status),
+      ]),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(o.itemsShort),
+        const SizedBox(height: 2),
+        Text('${MyTime.orderDay(o.createdAt)}, ${o.fulfilment.label.toLowerCase()}',
+            style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+      ]),
+      if (!o.status.isFinal)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(color: AppColors.sage, borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),
+          child: Row(children: [
+            Text(timeLabel),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(time,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.darkGreen)),
+            ),
+          ]),
+        ),
+      Row(children: [
+        Expanded(child: Text(Money.format(o.totalSen), style: strong)),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+          ),
+          onPressed: () => context.go('/order/${o.id}'),
+          child: Text('See details', semanticsLabel: 'See details of ${o.ref}'),
+        ),
+      ]),
+    ]);
   }
 }

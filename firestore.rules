@@ -68,19 +68,35 @@ service cloud.firestore {
       // Customers only see visible items. Their queries must filter visible == true.
       allow read: if resource.data.visible == true || isOperator();
       allow create, update: if isOperator() && validMenuItem(request.resource.data);
-      // Real items are hidden, not deleted, to keep history. Only demo items can be deleted.
-      allow delete: if isOperator() && resource.data.isDemo == true;
+      // Orders keep their own copy of name and price, so deleting an item is safe for history.
+      allow delete: if isOperator();
     }
 
     function validMenuItem(d) {
       return isStr(d.name, 1, 60)
-        && d.category in ['lokching', 'potato', 'drinks']
+        // 'lokching', 'potato', 'drinks', or the name of a category added by an operator
+        && isStr(d.category, 1, 30)
         && isStr(d.description, 0, 300)
         && d.priceSen is int && d.priceSen > 0 && d.priceSen <= 100000
         && d.available is bool && d.visible is bool
         && 'stock' in d && (d.stock == null || (d.stock is int && d.stock >= 0 && d.stock <= 9999))
         && isStr(d.imageAsset, 0, 100)
-        && isStr(d.imageUrl, 0, 500);
+        && isStr(d.imageUrl, 0, 500)
+        // older items do not have these two fields
+        && isStr(d.get('ingredients', ''), 0, 300)
+        && validChoices(d.get('choices', []));
+    }
+
+    // At most 6 choices of 1-20 letters. A comma or line break is not allowed,
+    // because the app stores the chosen texts as "A, B" + newline in the note.
+    function validChoices(c) {
+      return c is list && c.size() <= 6
+        && validChoice(c, 0) && validChoice(c, 1) && validChoice(c, 2)
+        && validChoice(c, 3) && validChoice(c, 4) && validChoice(c, 5);
+    }
+
+    function validChoice(c, i) {
+      return i >= c.size() || (c[i] is string && c[i].matches('[^,\\n\\r]{1,20}'));
     }
 
     // ---------- order reference counter ----------
@@ -232,13 +248,17 @@ service cloud.firestore {
       let changed = d.diff(r).affectedKeys();
       let statusChanged = d.status != r.status;
       return changed.hasOnly(['status', 'statusTimes', 'statusReason', 'estimate', 'delayMessage',
-                              'operatorNote', 'paymentStatus', 'stockDeducted', 'updatedAt'])
+                              'operatorNote', 'paymentStatus', 'stockDeducted', 'updatedAt',
+                              'etaAt', 'lateMinutes'])
         && d.updatedAt == request.time
         && d.paymentStatus in ['pending', 'paid']
         && isStr(d.get('statusReason', ''), 0, 200)
         && isStr(d.get('estimate', ''), 0, 80)
         && isStr(d.get('delayMessage', ''), 0, 200)
         && isStr(d.get('operatorNote', ''), 0, 300)
+        && d.get('etaAt', request.time) is timestamp
+        && d.get('lateMinutes', 0) is int
+        && d.get('lateMinutes', 0) >= 0 && d.get('lateMinutes', 0) <= 240
         && (
           (!statusChanged && !changed.hasAny(['statusTimes']))
           || (statusChanged

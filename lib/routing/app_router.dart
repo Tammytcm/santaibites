@@ -2,17 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../screens/admin/business_screen.dart';
-import '../screens/admin/dashboard_screen.dart';
-import '../screens/admin/delivery_screen.dart';
-import '../screens/admin/forgot_password_screen.dart';
-import '../screens/admin/login_screen.dart';
-import '../screens/admin/menu_item_form_screen.dart';
-import '../screens/admin/menu_management_screen.dart';
-import '../screens/admin/order_detail_screen.dart';
-import '../screens/admin/orders_screen.dart';
-import '../screens/admin/records_screen.dart';
-import '../screens/admin/settings_screen.dart';
 import '../screens/customer/cart_screen.dart';
 import '../screens/customer/checkout_screen.dart';
 import '../screens/customer/confirmation_screen.dart';
@@ -23,9 +12,12 @@ import '../screens/customer/menu_screen.dart';
 import '../screens/customer/my_orders_screens.dart';
 import '../screens/customer/order_tracking_screen.dart';
 import '../state/operator_session.dart';
+import '../theme/app_colors.dart';
+import '../utils/page_reload.dart';
 import '../widgets/layout.dart';
 import '../widgets/shells.dart';
 import '../widgets/states.dart';
+import 'admin_area.dart' deferred as admin;
 
 /// All pages and their web addresses (URLs). Every page can be refreshed or
 /// opened directly from a link.
@@ -38,7 +30,8 @@ GoRouter buildRouter(OperatorSession operator) {
       final path = state.uri.path;
       if (!path.startsWith('/admin')) return null;
       final public = path == '/admin/login' || path == '/admin/forgot-password';
-      if (operator.state == OperatorState.loading) return null; // the shell shows "Checking access…"
+      // _AccessGate shows "Checking access…" or "The connection is slow".
+      if (operator.state == OperatorState.loading || operator.state == OperatorState.unreachable) return null;
       if (public) {
         if (path == '/admin/login' && operator.isOperator) return state.uri.queryParameters['from'] ?? '/admin';
         return null;
@@ -75,7 +68,7 @@ GoRouter buildRouter(OperatorSession operator) {
           GoRoute(path: '/cart', pageBuilder: (c, s) => page(s, const CartScreen())),
           GoRoute(path: '/checkout', pageBuilder: (c, s) => page(s, const CheckoutScreen())),
           GoRoute(path: '/my-order', pageBuilder: (c, s) => page(s, const MyOrderScreen())),
-          GoRoute(path: '/orders', pageBuilder: (c, s) => page(s, const OrderHistoryScreen())),
+          GoRoute(path: '/orders', redirect: (c, s) => '/my-order'),
           GoRoute(
             path: '/order/:orderId',
             pageBuilder: (c, s) => page(s, OrderTrackingScreen(orderId: s.pathParameters['orderId']!)),
@@ -92,44 +85,41 @@ GoRouter buildRouter(OperatorSession operator) {
 
       // ---------------- admin: sign-in pages ----------------
       ShellRoute(
-        builder: (context, state, child) => AdminPublicShell(child: child),
+        builder: (context, state, child) => _AdminCode(() => admin.publicShell(child)),
         routes: [
           GoRoute(
             path: '/admin/login',
-            pageBuilder: (c, s) => page(s, _AccessGate(child: AdminLoginScreen(redirectTo: s.uri.queryParameters['from']))),
+            pageBuilder: (c, s) => page(s, _AccessGate(child: _AdminCode(() => admin.login(s.uri.queryParameters['from'])))),
           ),
-          GoRoute(path: '/admin/forgot-password', pageBuilder: (c, s) => page(s, const ForgotPasswordScreen())),
+          GoRoute(path: '/admin/forgot-password', pageBuilder: (c, s) => page(s, _AdminCode(() => admin.forgotPassword()))),
         ],
       ),
 
       // ---------------- admin portal (operators only) ----------------
       ShellRoute(
-        builder: (context, state, child) => AdminShell(
-          location: state.uri.path,
-          onAccount: () => context.go('/admin/settings'),
-          child: _AccessGate(child: child),
-        ),
+        builder: (context, state, child) => _AdminCode(() => admin.portalShell(state.uri.path, _AccessGate(child: child))),
         routes: [
-          GoRoute(path: '/admin', pageBuilder: (c, s) => page(s, const DashboardScreen())),
+          GoRoute(path: '/admin', pageBuilder: (c, s) => page(s, _AdminCode(() => admin.dashboard()))),
           GoRoute(
             path: '/admin/orders',
-            pageBuilder: (c, s) => page(s, OrdersScreen(key: ValueKey(s.uri.toString()), initialStatus: s.uri.queryParameters['status'])),
+            pageBuilder: (c, s) => page(s, _AdminCode(() => admin.orders(s.uri))),
             routes: [
-              GoRoute(path: ':orderId', pageBuilder: (c, s) => page(s, OrderDetailScreen(orderId: s.pathParameters['orderId']!))),
+              GoRoute(path: ':orderId', pageBuilder: (c, s) => page(s, _AdminCode(() => admin.orderDetail(s.pathParameters['orderId']!)))),
             ],
           ),
           GoRoute(
             path: '/admin/menu',
-            pageBuilder: (c, s) => page(s, const MenuManagementScreen()),
+            pageBuilder: (c, s) => page(s, _AdminCode(() => admin.menu())),
             routes: [
-              GoRoute(path: 'new', pageBuilder: (c, s) => page(s, const MenuItemFormScreen())),
-              GoRoute(path: ':itemId', pageBuilder: (c, s) => page(s, MenuItemFormScreen(itemId: s.pathParameters['itemId']))),
+              GoRoute(path: 'new', pageBuilder: (c, s) => page(s, _AdminCode(() => admin.menuItem(null)))),
+              GoRoute(path: ':itemId', pageBuilder: (c, s) => page(s, _AdminCode(() => admin.menuItem(
+                  s.pathParameters['itemId'], markAvailable: s.uri.queryParameters['available'] == '1')))),
             ],
           ),
-          GoRoute(path: '/admin/business', pageBuilder: (c, s) => page(s, const BusinessScreen())),
-          GoRoute(path: '/admin/delivery', pageBuilder: (c, s) => page(s, const DeliveryScreen())),
-          GoRoute(path: '/admin/records', pageBuilder: (c, s) => page(s, const RecordsScreen())),
-          GoRoute(path: '/admin/settings', pageBuilder: (c, s) => page(s, const SettingsScreen())),
+          GoRoute(path: '/admin/business', pageBuilder: (c, s) => page(s, _AdminCode(() => admin.business()))),
+          GoRoute(path: '/admin/delivery', redirect: (c, s) => '/admin/orders'),
+          GoRoute(path: '/admin/records', pageBuilder: (c, s) => page(s, _AdminCode(() => admin.records()))),
+          GoRoute(path: '/admin/settings', pageBuilder: (c, s) => page(s, _AdminCode(() => admin.settings()))),
         ],
       ),
     ],
@@ -145,6 +135,49 @@ class _AccessGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.select<OperatorSession, OperatorState>((s) => s.state);
     if (state == OperatorState.loading) return const LoadingView(message: 'Checking access…');
+    if (state == OperatorState.unreachable) return Center(child: SlowView(onRetry: context.read<OperatorSession>().retry));
     return child;
+  }
+}
+
+/// Downloads the admin code the first time an /admin page is opened, then
+/// shows [builder]. Customers never download it.
+class _AdminCode extends StatefulWidget {
+  const _AdminCode(this.builder);
+  final Widget Function() builder;
+
+  @override
+  State<_AdminCode> createState() => _AdminCodeState();
+}
+
+class _AdminCodeState extends State<_AdminCode> {
+  static bool _loaded = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_loaded) _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      await admin.loadLibrary();
+      _loaded = true;
+    } catch (_) {
+      _failed = true;
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loaded) return widget.builder();
+    // "Try again" reloads the page: after a deploy an old page cannot find its
+    // old admin file any more, and a reload fetches the new version.
+    return Material(
+      color: AppColors.paper,
+      child: Center(child: _failed ? const SlowView(onRetry: reloadPage) : const LoadingView()),
+    );
   }
 }

@@ -9,16 +9,25 @@ class AppSpacing {
   static const double xl = 24;
   static const double xxl = 32;
 
-  static const double radiusSm = 6;
-  static const double radius = 10;
-  static const double radiusLg = 14;
+  /// Buttons, inputs and labels.
+  static const double radiusSm = 10;
 
-  /// Minimum touch target size (WCAG / Material guidance: 44–48 px).
+  /// Cards.
+  static const double radius = 12;
+
+  /// Border of cards, buttons and inputs.
+  static const double border = 1.5;
+
+  /// Minimum touch target size.
   static const double minTouch = 44;
 
-  /// Maximum content width for customer pages (keeps mobile feel on desktop).
-  static const double customerMaxWidth = 720;
+  /// Maximum content width for customer pages (one column, also on desktop).
+  static const double customerMaxWidth = 560;
 
   /// Maximum content width for admin pages.
   static const double adminMaxWidth = 1100;
+
+  /// From this width the admin site shows the left sidebar.
+  static const double sidebarFrom = 900;
+  static const double sidebarWidth = 208;
 }

@@ -3,9 +3,9 @@
     "short_name": "Santai Bites",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FDF8F3",
-    "theme_color": "#E05A2B",
-    "description": "Order lokching, potato snacks and drinks from Santai Bites.",
+    "background_color": "#F3EAD5",
+    "theme_color": "#E3D3AE",
+    "description": "Order lokching, potato snacks and mojito from Santai Bites.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

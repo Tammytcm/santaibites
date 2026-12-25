@@ -98,13 +98,28 @@ evaluation materials, known limitations, maintenance, design decisions.
 - Post-deployment checks on a Samsung Galaxy S24 Ultra: see
   `docs/TESTING_CHECKLIST.md`, section "Post-deployment checks" (reported by Qil).
 
+## Redesign (24–25 Dec 2026, branch `redesign-final`)
+
+- Stage 2: categories, choices, requests, estimated time, new stock rules, security rules and tests.
+- Stage 3: new look, fonts, photos and sample data from the client's poster.
+- Stage 4: the 9 customer screens. Stage 5: the admin screens.
+- Stage 6: faster loading, "The connection is slow" instead of two wrong
+  messages, full check and documentation.
+- Results and what was **not** tested: `docs/TESTING_CHECKLIST.md`, Part 1.
+- Decisions: `docs/DESIGN_DECISIONS.md` §4.
+- After stage 6: Edit item no longer overwrites the stock, skipping order steps
+  asks first, and no developer text when the Firebase files cannot load.
+- **Not deployed yet.** The live site still shows the old design.
+
 ## Not done yet / next steps
+
+0. Pull request to `main`, deploy rules and hosting together, reset the demo
+   data on the live site, and measure the loading time on a phone.
 
 1. **Phase 4 usability testing** by the instrument team with real end users,
    using `docs/USABILITY_EVALUATION.md`. Report findings only and list problems
    as recommendations (no version 2, per the lecturer).
-2. Remaining T-01 to T-24 rows in connected mode and on real phones; iOS Safari
-   and Firefox.
+2. Rows R-01 to R-23 on the live site and on real phones; iOS Safari and Firefox.
 3. Optional: real product photos in `assets/images/menu/` (own or licensed).
    Menu, prices and contact details stay **fictional demo data**, because
    Santai Bites has stopped operating.

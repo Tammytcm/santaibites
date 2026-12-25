@@ -2,133 +2,161 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/business_settings.dart';
+import '../../models/business_status.dart';
+import '../../models/order_status.dart';
 import '../../state/admin_data.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
+import '../../utils/admin_orders.dart';
 import '../../utils/money.dart';
-import '../../widgets/badges.dart';
-import '../../widgets/layout.dart';
-import '../../widgets/order_widgets.dart';
+import '../../utils/opening_hours.dart';
+import '../../widgets/admin_ui.dart';
+import '../../widgets/business_status_panel.dart';
+import '../../widgets/customer_ui.dart';
 import '../../widgets/states.dart';
-import 'admin_common.dart';
+import 'order_actions.dart';
 
-/// Admin dashboard (Figure 9) – FR-03, FR-10, FR-11, FR-13, FR-14.
+/// Admin dashboard: what needs attention now – FR-03, FR-10, FR-11, FR-13.
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
-    if (data.loading) return const LoadingView(message: 'Loading dashboard…');
-    if (data.error != null) return ErrorView(message: data.error!);
-    final s = data.settings;
-    final soldOut = data.menu.where((m) => m.visible && !m.canOrder).toList();
-    final lowStock = data.menu.where((m) => m.visible && m.canOrder && m.stock != null && m.stock! <= 5).toList();
-    final delayed = data.active.where((o) => o.delayMessage.isNotEmpty).length;
+    final wait = waitingFor(data, 'Loading dashboard…');
+    if (wait != null) return wait;
+    final newOrders = data.count([OrderStatus.submitted]);
+    final finished = data.orders.where((o) => o.status.isCompleted && AdminOrders.placedWithin(o, 1)).length;
+    final inProgress = AdminOrders.oldestFirst(data.active.where((o) => o.status != OrderStatus.submitted));
+    final wide = MediaQuery.sizeOf(context).width >= 700;
 
-    return PageBody(maxWidth: 1000, children: [
-      const PageHeader(eyebrow: 'Admin portal', title: 'Dashboard', subtitle: 'Order overview and operational controls.'),
-      if (!s.exists)
-        const SetupNotice()
-      else if (s.isDemo || data.orders.any((o) => o.isDemo)) ...[
-        const NoticeBox(message: 'Demo workspace · Sample orders and prices are fictional. Updates made here are reflected on the customer site.'),
-        gap12,
-      ],
-      if (s.exists)
-        SectionCard(
-          title: 'BUSINESS STATUS',
-          trailing: OutlinedButton(onPressed: () => context.go('/admin/business'), child: const Text('Manage')),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.status.label, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            Text('${s.operatingHours} · Prep ${s.prepTime}', style: const TextStyle(color: AppColors.textMuted)),
-            gap8,
-            Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              BusinessStatusBadge(s.status),
-              Text('Delivery fee: ${s.deliveryEnabled ? Money.format(s.deliveryFeeSen) : 'off'}',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-              Text('Pickup: ${s.pickupEnabled ? 'on' : 'off'}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-            ]),
-          ]),
-        ),
-      gap12,
-      ResponsiveGrid(minItemWidth: 170, children: [
-        StatTile(label: 'New orders', value: '${data.newOrders.length}', caption: 'Need review', icon: Icons.fiber_new_outlined,
-            onTap: () => context.go('/admin/orders?status=submitted')),
-        StatTile(label: 'Accepted / preparing', value: '${data.inKitchen.length}', caption: 'In the kitchen', icon: Icons.outdoor_grill_outlined,
-            onTap: () => context.go('/admin/orders?status=preparing')),
-        StatTile(label: 'Awaiting delivery / pickup', value: '${data.awaitingFulfilment.length}', caption: 'Ready to go', icon: Icons.inventory_2_outlined,
-            onTap: () => context.go('/admin/delivery')),
-        StatTile(label: 'Out for delivery', value: '${data.outForDelivery.length}', caption: 'Update when complete', icon: Icons.delivery_dining,
-            onTap: () => context.go('/admin/delivery')),
+    return AdminPage(children: [
+      const AdminTitle('Dashboard'),
+      if (!data.settings.exists) const SetupNotice(),
+      if (newOrders > 0) _NewOrders(count: newOrders),
+      EqualGrid(columns: wide ? 4 : 2, children: [
+        _Count(data.count([OrderStatus.preparing]), 'Preparing', '/admin/orders?status=preparing'),
+        _Count(data.count([OrderStatus.readyForDelivery, OrderStatus.readyForPickup]), 'Ready', '/admin/orders?status=ready'),
+        _Count(data.count([OrderStatus.outForDelivery]), 'Out for delivery', '/admin/orders?status=out_for_delivery'),
+        _Count(finished, 'Finished today', '/admin/records'),
       ]),
-      gap16,
-      if (soldOut.isNotEmpty || lowStock.isNotEmpty || delayed > 0 || data.paymentPending.isNotEmpty) ...[
-        SectionCard(
-          title: 'Important notices',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (soldOut.isNotEmpty)
-              _Notice(Icons.block, 'Sold out: ${soldOut.map((m) => m.name).join(', ')}', () => context.go('/admin/menu')),
-            if (lowStock.isNotEmpty)
-              _Notice(Icons.inventory_2_outlined, 'Low stock: ${lowStock.map((m) => '${m.name} (${m.stock})').join(', ')}',
-                  () => context.go('/admin/menu')),
-            if (delayed > 0) _Notice(Icons.schedule, '$delayed active ${delayed == 1 ? 'order has' : 'orders have'} a delay message', () => context.go('/admin/delivery')),
-            if (data.paymentPending.isNotEmpty)
-              _Notice(Icons.payments_outlined, '${data.paymentPending.length} payments pending confirmation', () => context.go('/admin/records')),
-          ]),
-        ),
-        gap16,
-      ],
-      Row(children: [
-        Expanded(child: Text('New orders', style: Theme.of(context).textTheme.titleMedium)),
-        TextButton(onPressed: () => context.go('/admin/orders'), child: const Text('View all')),
-      ]),
-      gap8,
-      if (data.newOrders.isEmpty)
-        const SectionCard(child: Text('No new orders waiting. New orders appear here instantly.', style: TextStyle(color: AppColors.textMuted)))
-      else
-        for (final o in data.newOrders.take(5)) ...[
-          OrderCard(order: o, showCustomer: true, openLabel: 'Open order', onOpen: () => context.go('/admin/orders/${o.id}')),
-          gap8,
-        ],
-      gap16,
-      Text('Recent orders', style: Theme.of(context).textTheme.titleMedium),
-      gap8,
-      if (data.orders.isEmpty)
-        const SectionCard(child: Text('No orders yet.', style: TextStyle(color: AppColors.textMuted)))
-      else
-        for (final o in data.orders.where((o) => o.status.id != 'submitted').take(5)) ...[
-          OrderCard(order: o, showCustomer: true, openLabel: 'Open order', onOpen: () => context.go('/admin/orders/${o.id}')),
-          gap8,
-        ],
-      gap16,
-      Text('Quick access', style: Theme.of(context).textTheme.titleMedium),
-      gap8,
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        OutlinedButton.icon(onPressed: () => context.go('/admin/menu/new'), icon: const Icon(Icons.add), label: const Text('Add menu item')),
-        OutlinedButton.icon(onPressed: () => context.go('/admin/business'), icon: const Icon(Icons.storefront), label: const Text('Open / pause / close')),
-        OutlinedButton.icon(onPressed: () => context.go('/admin/delivery'), icon: const Icon(Icons.delivery_dining), label: const Text('Delivery status')),
-        OutlinedButton.icon(onPressed: () => context.go('/admin/records'), icon: const Icon(Icons.download), label: const Text('Export records')),
+      if (data.settings.exists) _OpenBox(settings: data.settings),
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.end, children: const [
+          CardTitle('Orders in progress'),
+          Padding(padding: EdgeInsets.only(bottom: 2), child: Text('Oldest order first', style: adminSmall)),
+        ]),
+        const SizedBox(height: 20),
+        if (inProgress.isEmpty)
+          const CustomerCard(children: [Text('No orders in progress.')])
+        else
+          AdminCardGrid(children: [for (final o in inProgress) AdminOrderCard(key: ValueKey(o.id), order: o)]),
       ]),
     ]);
   }
 }
 
-class _Notice extends StatelessWidget {
-  const _Notice(this.icon, this.text, this.onTap);
-  final IconData icon;
-  final String text;
-  final VoidCallback onTap;
+class _NewOrders extends StatelessWidget {
+  const _NewOrders({required this.count});
+  final int count;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(children: [
-            Icon(icon, size: 18, color: AppColors.warning),
-            const SizedBox(width: 8),
-            Expanded(child: Text(text)),
-            const Icon(Icons.chevron_right, color: AppColors.textMuted),
-          ]),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.sage,
+          border: Border.all(color: AppColors.olive, width: 2),
+          borderRadius: BorderRadius.circular(AppSpacing.radius),
+        ),
+        child: LayoutBuilder(builder: (context, c) {
+          final text = Row(children: [
+            Text('$count', style: adminStrong.copyWith(fontSize: 52, height: 1)),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(count == 1 ? 'New order' : 'New orders', style: Theme.of(context).textTheme.titleLarge),
+                const Text('Waiting for you to accept'),
+              ]),
+            ),
+          ]);
+          final button = FilledButton(
+            onPressed: () => context.go('/admin/orders?status=new'),
+            child: const Text('See new orders'),
+          );
+          return c.maxWidth < 460
+              ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [text, const SizedBox(height: 14), button])
+              : Row(children: [Expanded(child: text), const SizedBox(width: 18), button]);
+        }),
+      );
+}
+
+class _Count extends StatelessWidget {
+  const _Count(this.count, this.label, this.path);
+  final int count;
+  final String label;
+  final String path;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: Card(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppSpacing.radius),
+            onTap: () => context.go(path),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(17, 15, 17, 15),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('$count', style: adminStrong.copyWith(fontSize: 32, height: 1.1)),
+                Text(label),
+              ]),
+            ),
+          ),
         ),
       );
+}
+
+class _OpenBox extends StatelessWidget {
+  const _OpenBox({required this.settings});
+  final BusinessSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = settings;
+    final open = s.status == BusinessStatus.open;
+    final closing = OpeningHours.closingTime(s.operatingHours);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Row(children: [
+          if (open)
+            const TickCircle()
+          else
+            Icon(s.status == BusinessStatus.paused ? Icons.pause_circle : Icons.do_not_disturb_on,
+                size: 28, color: s.status == BusinessStatus.paused ? AppColors.text : AppColors.red),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(open && closing != null ? 'Open until $closing' : s.status.label, style: adminStrong.copyWith(fontSize: 19)),
+              Text(open
+                  ? [
+                      if (s.prepTime.isNotEmpty) 'Food takes about ${s.prepTime}.',
+                      if (s.deliveryEnabled)
+                        s.deliveryFeeSen == 0 ? 'Delivery is free.' : 'Delivery is ${Money.format(s.deliveryFeeSen)}.',
+                    ].join(' ')
+                  : 'Customers see: ${BusinessStatusPanel.customersSee(s)}'),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+            ),
+            onPressed: () => context.go('/admin/business'),
+            child: const Text('Change'),
+          ),
+        ]),
+      ),
+    );
+  }
 }

@@ -10,16 +10,16 @@ import 'fulfilment.dart';
 /// transitions here, change them there too.
 enum OrderStatus {
   // Shown as "New" to match the storyboard (Fig. 10, Fig. 25); stored as 'submitted'.
-  submitted('submitted', 'New', 'Order received – waiting for Santai Bites to accept it.'),
-  accepted('accepted', 'Accepted', 'Santai Bites has accepted your order.'),
-  preparing('preparing', 'Preparing', 'Your food is being prepared.'),
-  readyForDelivery('ready_for_delivery', 'Ready for delivery', 'Packed and waiting for a runner.'),
-  outForDelivery('out_for_delivery', 'Out for delivery', 'A runner is on the way to you.'),
-  delivered('delivered', 'Delivered', 'Order delivered. Enjoy!'),
-  readyForPickup('ready_for_pickup', 'Ready for pickup', 'Ready! Please collect it at the pickup point.'),
-  collected('collected', 'Collected', 'Order collected. Enjoy!'),
-  rejected('rejected', 'Rejected', 'Santai Bites could not accept this order.'),
-  cancelled('cancelled', 'Cancelled', 'This order was cancelled.');
+  submitted('submitted', 'New', 'We have your order'),
+  accepted('accepted', 'Accepted', 'Santai Bites accepted it'),
+  preparing('preparing', 'Preparing', 'Your food is being made'),
+  readyForDelivery('ready_for_delivery', 'Ready for delivery', 'Your food is packed'),
+  outForDelivery('out_for_delivery', 'Out for delivery', 'Your food is on the way'),
+  delivered('delivered', 'Delivered', 'Enjoy your food'),
+  readyForPickup('ready_for_pickup', 'Ready for pick up', 'You can collect it now'),
+  collected('collected', 'Collected', 'Enjoy your food'),
+  rejected('rejected', 'Rejected', 'Santai Bites could not accept it'),
+  cancelled('cancelled', 'Cancelled', 'This order was cancelled');
 
   const OrderStatus(this.id, this.label, this.customerDescription);
 
@@ -57,4 +57,11 @@ enum OrderStatus {
   }
 
   bool canMoveTo(OrderStatus to, Fulfilment f) => nextOptions(f).contains(to);
+
+  /// True when moving to [to] leaves out one or more steps. Never true for
+  /// the normal next step, or for rejected and cancelled.
+  bool skipsTo(OrderStatus to, Fulfilment f) {
+    final t = track(f);
+    return t.contains(this) && t.indexOf(to) > t.indexOf(this) + 1;
+  }
 }

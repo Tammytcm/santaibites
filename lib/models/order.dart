@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'fulfilment.dart';
+import 'line_note.dart';
 import 'order_status.dart';
 import 'payment.dart';
 
@@ -19,9 +20,12 @@ class OrderLine {
   final String name;
   final int unitPriceSen;
   final int qty;
+
+  /// Choices and request in one text (see LineNote).
   final String note;
 
   int get lineTotalSen => unitPriceSen * qty;
+  LineNote get lineNote => LineNote.decode(note);
 
   /// Exactly these 5 fields are allowed by firestore.rules.
   Map<String, dynamic> toMap() => {
@@ -68,6 +72,8 @@ class Order {
     this.estimate = '',
     this.delayMessage = '',
     this.operatorNote = '',
+    this.etaAt,
+    this.lateMinutes = 0,
     this.stockDeducted = false,
     this.isDemo = false,
     this.hasPendingWrites = false,
@@ -111,6 +117,12 @@ class Order {
   /// Internal operator note (customers do not see it on screen).
   final String operatorNote;
 
+  /// Estimated ready / arrival time. null before acceptance and on older orders.
+  final DateTime? etaAt;
+
+  /// Total delay added by the operator, in minutes.
+  final int lateMinutes;
+
   /// True after stock was deducted at acceptance (so it can be restored).
   final bool stockDeducted;
   final bool isDemo;
@@ -121,6 +133,21 @@ class Order {
   int get itemCount => lines.fold(0, (s, l) => s + l.qty);
 
   String get itemsSummary => lines.map((l) => '${l.qty} × ${l.name}').join(' · ');
+
+  /// "2 × Potato Spring, 2 × Blue Lemon Sparkle": one entry per item, also when
+  /// it is on more than one line.
+  String get itemsShort {
+    final totals = <String, int>{};
+    for (final l in lines) {
+      totals[l.name] = (totals[l.name] ?? 0) + l.qty;
+    }
+    return totals.entries.map((e) => '${e.value} × ${e.key}').join(', ');
+  }
+
+  /// Like [itemsSummary], with the choices and requests (WhatsApp, CSV).
+  String get itemsDetail => lines
+      .map((l) => '${l.qty} × ${l.name}${l.lineNote.isEmpty ? '' : ' (${l.lineNote.text})'}')
+      .join(' · ');
 
   /// The estimate text customers should see.
   String get customerEstimate {
@@ -166,6 +193,8 @@ class Order {
       estimate: (d['estimate'] ?? '') as String,
       delayMessage: (d['delayMessage'] ?? '') as String,
       operatorNote: (d['operatorNote'] ?? '') as String,
+      etaAt: (d['etaAt'] as Timestamp?)?.toDate(),
+      lateMinutes: (d['lateMinutes'] ?? 0) as int,
       stockDeducted: (d['stockDeducted'] ?? false) as bool,
       isDemo: (d['isDemo'] ?? false) as bool,
       hasPendingWrites: doc.metadata.hasPendingWrites,

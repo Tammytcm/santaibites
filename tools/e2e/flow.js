@@ -17,7 +17,7 @@ const check = (name, ok, extra='') => { results.push(`${ok ? 'PASS' : 'FAIL'}  $
   const cartLabels = await allLabels(pA);
   check('cart survives refresh', cartLabels.some(l => /Classic Mojito/.test(l)));
   await tap(pA, pA.getByRole('button', { name: /Proceed to checkout/ })); await settle(pA, 2000);
-  await tap(pA, pA.locator('[aria-label^="Self-pickup"]').first()); await settle(pA, 600);
+  await tap(pA, pA.locator('[aria-label^="Pick up"]').first()); await settle(pA, 600);
   const tb = pA.getByRole('textbox');
   await typeInto(pA, tb.nth(0), 'Pickup Tester (Demo)');
   await typeInto(pA, tb.nth(1), '0198765432');

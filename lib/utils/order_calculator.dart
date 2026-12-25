@@ -18,10 +18,10 @@ class OrderTotals {
 class OrderLimits {
   OrderLimits._();
 
-  /// Different products per order. Firestore rules can only look up a limited
+  /// Lines per order (the same item with another choice is its own line). Firestore rules can only look up a limited
   /// number of documents per request, so this cannot be much higher.
-  static const maxDistinctItems = 8;
+  static const maxLines = 8;
 
-  /// Units of one product per order.
+  /// Units of one item per order, over all its lines.
   static const maxQtyPerItem = 20;
 }

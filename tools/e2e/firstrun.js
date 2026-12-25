@@ -12,7 +12,7 @@ const FS = 'http://127.0.0.1:8080/v1/projects/demo-santai-bites/databases/(defau
   const p = await open(c, BASE + '/menu/demo_original_lokching'); await settle(p, 2500);
   await tap(p, p.getByRole('button', { name: /Add to cart/ })); await settle(p, 800);
   await p.goto(BASE + '/checkout'); await enableSemantics(p); await settle(p, 2500);
-  await tap(p, p.locator('[aria-label^="Self-pickup"]').first()); await settle(p, 400);
+  await tap(p, p.locator('[aria-label^="Pick up"]').first()); await settle(p, 400);
   const tb = p.getByRole('textbox');
   await typeInto(p, tb.nth(0), 'First Run (Demo)'); await typeInto(p, tb.nth(1), '0155555555');
   await tap(p, p.locator('[aria-label^="Cash on pickup"]').first()); await settle(p, 300);

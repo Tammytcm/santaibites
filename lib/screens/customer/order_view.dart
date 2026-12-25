@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../models/order.dart';
 import '../../services/order_repository.dart';
 import '../../state/customer_session.dart';
+import '../../utils/firebase_errors.dart';
 import '../../widgets/states.dart';
 
 /// Loads one order for the customer (signing in as guest first) and keeps it
@@ -47,15 +48,25 @@ class _CustomerOrderLoaderState extends State<CustomerOrderLoader> {
     }
   }
 
+  Future<void> _retry() async {
+    setState(() {
+      _error = null;
+      _stream = null;
+    });
+    await context.read<OrderRepository>().reconnect();
+    if (mounted) await _start();
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_error != null) return ErrorView(message: _error!, onRetry: _start);
+    if (_error != null) return ErrorView(message: _error!, onRetry: _retry);
     if (_stream == null) return const LoadingView(message: 'Loading your order…');
     return StreamBuilder<Order?>(
       stream: _stream,
       builder: (context, snap) {
         if (snap.hasError) {
-          final e = snap.error;
+          final e = snap.error!;
+          if (isConnectionError(e)) return SlowView(onRetry: _retry);
           final denied = e is FirebaseException && e.code == 'permission-denied';
           return ErrorView(
             title: denied ? 'Order not available on this device' : 'Could not load the order',
@@ -63,7 +74,7 @@ class _CustomerOrderLoaderState extends State<CustomerOrderLoader> {
                 ? 'Orders can only be viewed in the browser they were placed from. '
                     'If you changed device or cleared your browser data, contact Santai Bites on WhatsApp with your order reference.'
                 : 'Please check your connection and try again.',
-            onRetry: _start,
+            onRetry: _retry,
           );
         }
         if (!snap.hasData && snap.connectionState == ConnectionState.waiting) {

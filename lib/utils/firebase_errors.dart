@@ -1,5 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+/// Shown when the server does not answer.
+const slowConnection = 'The connection is slow. Please check your internet and try again.';
+
+bool isConnectionError(Object e) =>
+    e is FirebaseException && const ['unavailable', 'deadline-exceeded', 'network-request-failed'].contains(e.code);
+
 /// Turns technical Firebase errors into plain-English messages.
 String friendlyError(Object error) {
   if (error is FirebaseAuthException) {
@@ -30,7 +36,7 @@ String friendlyError(Object error) {
             'Something may have changed (shop status, price or stock) – please refresh and try again.';
       case 'unavailable':
       case 'deadline-exceeded':
-        return 'Cannot reach the server. Please check your internet connection and try again.';
+        return slowConnection;
       case 'failed-precondition':
         return 'The database needs an index or setup step (see docs/TROUBLESHOOTING.md).';
       case 'not-found':
