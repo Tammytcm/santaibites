@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import '../models/business_settings.dart';
@@ -7,12 +5,12 @@ import '../models/menu_item.dart';
 import '../models/order.dart';
 import '../models/order_status.dart';
 import '../services/admin_repository.dart';
-import '../utils/firebase_errors.dart';
+import 'live_value.dart';
 import 'operator_session.dart';
 
 /// Live data for the admin portal. Starts listening only after an operator
 /// signs in, and stops when they sign out.
-class AdminData extends ChangeNotifier {
+class AdminData extends ChangeNotifier implements LiveSource {
   AdminData(this.repo, this._session) {
     _session.addListener(_onSession);
     _onSession();
@@ -20,53 +18,50 @@ class AdminData extends ChangeNotifier {
 
   final AdminRepository repo;
   final OperatorSession _session;
-  final List<StreamSubscription> _subs = [];
+  bool _listening = false;
+  bool _disposed = false;
 
-  List<Order> orders = const [];
-  List<MenuItem> menu = const [];
-  BusinessSettings settings = BusinessSettings.missing;
-  bool ordersLoaded = false;
-  bool menuLoaded = false;
-  bool settingsLoaded = false;
-  String? error;
+  late final _orders = LiveValue<List<Order>>(
+      open: repo.watchOrders, empty: const [], isEmpty: (o) => o.isEmpty, onChange: notifyListeners);
+  late final _menu = LiveValue<List<MenuItem>>(
+      open: repo.watchMenu, empty: const [], isEmpty: (m) => m.isEmpty, onChange: notifyListeners);
+  late final _settings = LiveValue<BusinessSettings>(
+      open: repo.watchSettings, empty: BusinessSettings.missing, isEmpty: (s) => !s.exists, onChange: notifyListeners);
+  late final List<LiveValue> _all = [_orders, _menu, _settings];
 
-  bool get loading => !ordersLoaded || !menuLoaded || !settingsLoaded;
+  List<Order> get orders => _orders.value;
+  List<MenuItem> get menu => _menu.value;
+  BusinessSettings get settings => _settings.value;
+
+  @override
+  bool get loading => _all.any((v) => v.loading);
+  @override
+  bool get slow => _all.any((v) => v.slow);
+  @override
+  String? get error => _all.map((v) => v.error).nonNulls.firstOrNull;
 
   void _onSession() {
-    if (_session.isOperator && _subs.isEmpty) {
-      _subs
-        ..add(repo.watchOrders().listen((o) {
-          orders = o;
-          ordersLoaded = true;
-          notifyListeners();
-        }, onError: _onError))
-        ..add(repo.watchMenu().listen((m) {
-          menu = m;
-          menuLoaded = true;
-          notifyListeners();
-        }, onError: _onError))
-        ..add(repo.watchSettings().listen((s) {
-          settings = s;
-          settingsLoaded = true;
-          notifyListeners();
-        }, onError: _onError));
-    } else if (!_session.isOperator && _subs.isNotEmpty) {
-      for (final s in _subs) {
-        s.cancel();
-      }
-      _subs.clear();
-      orders = const [];
-      menu = const [];
-      settings = BusinessSettings.missing;
-      ordersLoaded = menuLoaded = settingsLoaded = false;
-      notifyListeners();
+    if (_session.isOperator == _listening) return;
+    _listening = _session.isOperator;
+    for (final v in _all) {
+      _listening ? v.start() : v.clear();
     }
+    notifyListeners();
   }
 
-  void _onError(Object e) {
-    error = friendlyError(e);
-    ordersLoaded = menuLoaded = settingsLoaded = true;
+  @override
+  Future<void> retry() async {
+    for (final v in _all) {
+      v.stop();
+      v.slow = false;
+      v.error = null;
+    }
     notifyListeners();
+    await repo.reconnect();
+    if (_disposed || !_listening) return;
+    for (final v in _all) {
+      v.start();
+    }
   }
 
   Order? order(String id) {
@@ -91,8 +86,9 @@ class AdminData extends ChangeNotifier {
   @override
   void dispose() {
     _session.removeListener(_onSession);
-    for (final s in _subs) {
-      s.cancel();
+    _disposed = true;
+    for (final v in _all) {
+      v.stop();
     }
     super.dispose();
   }

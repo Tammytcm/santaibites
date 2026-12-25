@@ -24,8 +24,8 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
-    if (data.loading) return const LoadingView(message: 'Loading dashboard…');
-    if (data.error != null) return ErrorView(message: data.error!);
+    final wait = waitingFor(data, 'Loading dashboard…');
+    if (wait != null) return wait;
     final newOrders = data.count([OrderStatus.submitted]);
     final finished = data.orders.where((o) => o.status.isCompleted && AdminOrders.placedWithin(o, 1)).length;
     final inProgress = AdminOrders.oldestFirst(data.active.where((o) => o.status != OrderStatus.submitted));

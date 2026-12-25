@@ -36,8 +36,8 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopData>();
-    if (shop.loading) return const LoadingView(message: 'Loading menu…');
-    if (shop.menuError != null) return ErrorView(message: shop.menuError!);
+    final wait = waitingFor(shop, 'Loading menu…');
+    if (wait != null) return wait;
 
     // Only categories with at least one visible item (shop.menu has only those).
     final categories = MenuCategory.inUse(shop.menu.map((m) => m.category));

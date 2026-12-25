@@ -27,11 +27,12 @@ const _quickReasons = ['Item sold out', 'Outside delivery area', 'Shop closing s
 Future<void> moveOrder(BuildContext context, Order o, OrderStatus to, {String reason = ''}) async {
   // The card that was tapped can disappear, so use the page below everything.
   final page = Navigator.of(context, rootNavigator: true).context;
+  final data = context.read<AdminData>();
   try {
-    await context.read<AdminData>().repo.changeStatus(o, to, reason: reason);
+    await data.repo.changeStatus(o, to, reason: reason);
     if (!page.mounted) return;
     showMessage(page, '${o.ref} is now ${to.label.toLowerCase()}. The customer can see it.');
-    if (to == OrderStatus.readyForDelivery) await showRunnerPopup(page, o);
+    if (to == OrderStatus.readyForDelivery) await showRunnerPopup(page, o, data);
   } catch (e) {
     if (page.mounted) showMessage(page, friendlyError(e), error: true);
   }
@@ -56,9 +57,13 @@ Future<void> stopOrder(BuildContext context, Order o) async {
 }
 
 /// "Send this order to the runner". Nothing is sent automatically.
-Future<void> showRunnerPopup(BuildContext context, Order order) => showPopup<void>(context, (ctx) {
+Future<void> showRunnerPopup(BuildContext context, Order order, AdminData data) => showPopup<void>(
+      context,
       // The payment can change while the pop-up is open.
-      final o = ctx.watch<AdminData>().order(order.id) ?? order;
+      (_) => ListenableBuilder(listenable: data, builder: (ctx, _) => _runnerPopup(context, ctx, data.order(order.id) ?? order)),
+    );
+
+Widget _runnerPopup(BuildContext context, BuildContext ctx, Order o) {
       return Popup(title: 'Send this order to the runner', children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -82,7 +87,7 @@ Future<void> showRunnerPopup(BuildContext context, Order order) => showPopup<voi
         ),
         OutlinedButton(style: bigOutlined, onPressed: () => Navigator.pop(ctx), child: const Text('Not now')),
       ]);
-    });
+}
 
 /// Order card on the Dashboard and Orders pages.
 class AdminOrderCard extends StatefulWidget {
@@ -184,7 +189,7 @@ class RunnerButton extends StatelessWidget {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           textStyle: TextStyle(fontFamily: 'Fredoka', fontSize: height < 48 ? 16 : 17, fontWeight: FontWeight.w600),
         ),
-        onPressed: () => showRunnerPopup(context, order),
+        onPressed: () => showRunnerPopup(context, order, context.read<AdminData>()),
         child: const Text('Send to runner'),
       );
 }

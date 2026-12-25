@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../state/live_value.dart';
 import '../theme/app_colors.dart';
+import '../utils/firebase_errors.dart';
 
 /// Loading indicator with text (screen readers announce it).
 class LoadingView extends StatelessWidget {
@@ -75,6 +77,28 @@ class ErrorView extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// The server does not answer.
+class SlowView extends StatelessWidget {
+  const SlowView({super.key, required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) =>
+      ErrorView(title: 'The connection is slow', message: 'Please check your internet and try again.', onRetry: onRetry);
+}
+
+/// What to show while [source] is not ready, or null when it is.
+Widget? waitingFor(LiveSource source, [String message = 'Loading…']) {
+  if (source.error != null) {
+    return source.error == slowConnection
+        ? SlowView(onRetry: source.retry)
+        : ErrorView(message: source.error!, onRetry: source.retry);
+  }
+  if (source.slow) return SlowView(onRetry: source.retry);
+  if (source.loading) return LoadingView(message: message);
+  return null;
 }
 
 /// Shows a short message at the bottom of the screen.

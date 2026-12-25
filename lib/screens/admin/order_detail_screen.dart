@@ -51,7 +51,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
-    if (data.loading) return const LoadingView(message: 'Loading order…');
+    final wait = waitingFor(data, 'Loading order…');
+    if (wait != null) return wait;
     final o = data.order(widget.orderId);
     void back() => context.go('/admin/orders');
     if (o == null) {

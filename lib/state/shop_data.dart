@@ -1,53 +1,75 @@
-import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/business_settings.dart';
 import '../models/menu_category.dart';
 import '../models/menu_item.dart';
-import '../utils/firebase_errors.dart';
+import '../utils/reconnect.dart';
+import 'live_value.dart';
 
 /// Live public data for the customer site: business settings and the menu.
 /// Uses Firestore real-time listeners, so changes made by operators appear
 /// on customers' screens within a second or two without refreshing.
-class ShopData extends ChangeNotifier {
-  ShopData(this._db) {
-    _settingsSub = _db.collection('settings').doc('business').snapshots().listen((s) {
-      settings = BusinessSettings.fromDoc(s);
-      settingsLoaded = true;
-      settingsError = null;
-      notifyListeners();
-    }, onError: (Object e) {
-      settingsError = friendlyError(e);
-      settingsLoaded = true;
-      notifyListeners();
-    });
-    _menuSub = _db.collection('menu_items').where('visible', isEqualTo: true).snapshots().listen((q) {
-      menu = q.docs.map(MenuItem.fromDoc).toList()..sort(_order);
-      menuLoaded = true;
-      menuError = null;
-      notifyListeners();
-    }, onError: (Object e) {
-      menuError = friendlyError(e);
-      menuLoaded = true;
-      notifyListeners();
-    });
+class ShopData extends ChangeNotifier implements LiveSource {
+  ShopData(FirebaseFirestore db)
+      : this.from(
+          settings: () => db
+              .collection('settings')
+              .doc('business')
+              .snapshots(includeMetadataChanges: true)
+              .map((s) => (data: BusinessSettings.fromDoc(s), fromCache: s.metadata.isFromCache)),
+          menu: () => db
+              .collection('menu_items')
+              .where('visible', isEqualTo: true)
+              .snapshots(includeMetadataChanges: true)
+              .map((q) => (data: q.docs.map(MenuItem.fromDoc).toList()..sort(_order), fromCache: q.metadata.isFromCache)),
+          reconnect: () => reconnect(db),
+        );
+
+  /// Also used by the tests, with their own answers.
+  ShopData.from({
+    required Stream<Answer<BusinessSettings>> Function() settings,
+    required Stream<Answer<List<MenuItem>>> Function() menu,
+    required this._reconnect,
+  }) {
+    _settings = LiveValue(
+        open: settings, empty: BusinessSettings.missing, isEmpty: (s) => !s.exists, onChange: notifyListeners);
+    _menu = LiveValue(open: menu, empty: const [], isEmpty: (m) => m.isEmpty, onChange: notifyListeners);
+    _settings.start();
+    _menu.start();
   }
 
-  final FirebaseFirestore _db;
-  late final StreamSubscription _settingsSub;
-  late final StreamSubscription _menuSub;
+  final Future<void> Function() _reconnect;
+  late final LiveValue<BusinessSettings> _settings;
+  late final LiveValue<List<MenuItem>> _menu;
+  bool _disposed = false;
 
-  BusinessSettings settings = BusinessSettings.missing;
-  bool settingsLoaded = false;
-  String? settingsError;
+  BusinessSettings get settings => _settings.value;
+  List<MenuItem> get menu => _menu.value;
 
-  List<MenuItem> menu = const [];
-  bool menuLoaded = false;
-  String? menuError;
+  /// True only when the server really answered, so an empty menu is empty.
+  bool get menuLoaded => _menu.loaded;
 
-  bool get loading => !settingsLoaded || !menuLoaded;
+  @override
+  bool get slow => _settings.slow || _menu.slow;
+  @override
+  String? get error => _settings.error ?? _menu.error;
+  @override
+  bool get loading => _settings.loading || _menu.loading;
+
+  @override
+  Future<void> retry() async {
+    for (final v in [_settings, _menu]) {
+      v.stop();
+      v.slow = false;
+      v.error = null;
+    }
+    notifyListeners();
+    await _reconnect();
+    if (_disposed) return;
+    _settings.start();
+    _menu.start();
+  }
 
   Map<String, MenuItem> get menuById => {for (final m in menu) m.id: m};
 
@@ -67,8 +89,9 @@ class ShopData extends ChangeNotifier {
 
   @override
   void dispose() {
-    _settingsSub.cancel();
-    _menuSub.cancel();
+    _disposed = true;
+    _settings.stop();
+    _menu.stop();
     super.dispose();
   }
 }

@@ -27,8 +27,8 @@ class _MenuManagementScreenState extends State<MenuManagementScreen> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
-    if (data.loading) return const LoadingView(message: 'Loading menu…');
-    if (data.error != null) return ErrorView(message: data.error!);
+    final wait = waitingFor(data, 'Loading menu…');
+    if (wait != null) return wait;
     final categories = MenuCategory.inUse(data.menu.map((m) => m.category));
     // The last item of a category can be deleted or moved.
     final selected = categories.contains(_category) ? _category : null;

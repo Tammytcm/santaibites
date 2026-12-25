@@ -65,7 +65,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final cart = context.watch<CartController>();
     final shop = context.watch<ShopData>();
     final s = shop.settings;
-    if (shop.loading) return const LoadingView();
+    final wait = waitingFor(shop);
+    if (wait != null) return wait;
 
     if (cart.isEmpty && !_submitting) {
       return CustomerPage(backLabel: 'Back to cart', backPath: '/cart', children: [

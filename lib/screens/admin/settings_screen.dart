@@ -124,8 +124,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
     final session = context.watch<OperatorSession>();
-    if (data.loading) return const LoadingView();
-    if (data.error != null) return ErrorView(message: data.error!);
+    final wait = waitingFor(data);
+    if (wait != null) return wait;
     final s = data.settings;
     if (!_filled) _fill(s);
     if (_account.text != session.email) _account.text = session.email;

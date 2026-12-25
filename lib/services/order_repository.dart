@@ -7,6 +7,7 @@ import '../models/menu_item.dart';
 import '../models/order.dart';
 import '../models/payment.dart';
 import '../utils/order_calculator.dart';
+import '../utils/reconnect.dart' as network;
 import '../utils/validators.dart';
 
 /// Customer details entered at checkout.
@@ -151,15 +152,29 @@ class OrderRepository {
     });
   }
 
+  /// Without the server, "nothing found" only means "not known".
+  static void _needServer(SnapshotMetadata m) {
+    if (m.isFromCache) throw FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
+  }
+
+  Future<void> reconnect() => network.reconnect(_db);
+
   /// Live updates of one order (status changes appear automatically).
   Stream<Order?> watchOrder(String orderId) =>
-      _orders.doc(orderId).snapshots().map((s) => s.exists ? Order.fromDoc(s) : null);
+      _orders.doc(orderId).snapshots(includeMetadataChanges: true).map((s) {
+        if (s.exists) return Order.fromDoc(s);
+        _needServer(s.metadata);
+        return null;
+      });
 
   /// All orders placed from this browser (same anonymous user), newest first.
   Stream<List<Order>> watchMyOrders(String uid) => _orders
       .where('customerUid', isEqualTo: uid)
       .orderBy('createdAt', descending: true)
       .limit(50)
-      .snapshots()
-      .map((q) => q.docs.map(Order.fromDoc).toList());
+      .snapshots(includeMetadataChanges: true)
+      .map((q) {
+        if (q.docs.isEmpty) _needServer(q.metadata);
+        return q.docs.map(Order.fromDoc).toList();
+      });
 }

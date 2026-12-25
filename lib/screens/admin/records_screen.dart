@@ -50,8 +50,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
-    if (data.loading) return const LoadingView();
-    if (data.error != null) return ErrorView(message: data.error!);
+    final wait = waitingFor(data);
+    if (wait != null) return wait;
     // Newest first, as they are loaded.
     final shown = data.orders
         .where((o) => o.status.isFinal && AdminOrders.placedWithin(o, _range) && AdminOrders.matches(o, _search.text))

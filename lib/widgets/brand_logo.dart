@@ -10,7 +10,7 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-        'assets/images/logo.png',
+        'assets/images/logo.webp',
         width: width,
         height: width * 344 / 332,
         filterQuality: FilterQuality.medium,

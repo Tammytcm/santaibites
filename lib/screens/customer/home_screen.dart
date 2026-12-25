@@ -18,16 +18,16 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   static const _categoryPhotos = [
-    (MenuCategory.lokching, 'category_lokching.jpg', Alignment.center),
-    (MenuCategory.potato, 'category_potato.jpg', Alignment.center),
-    (MenuCategory.drinks, 'category_mojito.jpg', Alignment(-0.6, 0)),
+    (MenuCategory.lokching, 'category_lokching.webp', Alignment.center),
+    (MenuCategory.potato, 'category_potato.webp', Alignment.center),
+    (MenuCategory.drinks, 'category_mojito.webp', Alignment(-0.6, 0)),
   ];
 
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopData>();
-    if (shop.loading) return const LoadingView(message: 'Loading Santai Bites…');
-    if (shop.settingsError != null) return ErrorView(message: shop.settingsError!);
+    final wait = waitingFor(shop, 'Loading Santai Bites…');
+    if (wait != null) return wait;
     if (!shop.settings.exists) {
       return const EmptyView(
         icon: Icons.storefront,

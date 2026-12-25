@@ -1,5 +1,84 @@
 # Functional testing checklist
 
+This file has two parts:
+
+- **Part 1: after the redesign** (December 2026). The current design.
+- **Part 2: before the redesign** (8 to 15 December 2026). Kept as history. Its
+  screens, texts, items and prices no longer exist, so its results do **not**
+  count for the new design.
+
+**Result values:** **PASS** = run and working. **FAIL** = run and not working.
+**NOT TESTED** = not run. Never change it to PASS without running the test.
+
+# Part 1: after the redesign
+
+**Environment:** 25 December 2026, branch `redesign-final`, demo mode (Firebase
+emulators for Auth, Firestore and Hosting), Google Chrome (headless) on a
+Windows laptop, tested by Claude Code. Customer pages 390 px wide, admin pages
+1024 px wide. **Live site and real phones: NOT TESTED**, because the redesign is
+not deployed yet. Fill in the last column after the deploy.
+
+| ID | Requirement | Test steps | Expected result | Result (demo mode) | Result (live site, phone) |
+|---|---|---|---|---|---|
+| R-01 | all | `flutter analyze` and `flutter test` | No issues; all tests pass | **PASS** (0 issues with `dart analyze`; 86 of 86) | — |
+| R-02 | NF-06, NF-07 | `rules_test` (security rules) | All pass; 8 lines accepted, 9 refused | **PASS** (22 of 22) | — |
+| R-03 | FR-01 to FR-14 | **Delivery order, full path:** Loaded Fries with "Sauce on the side" and a request → Accept → Start preparing → Mark as ready → runner pop-up → Out for delivery → Mark as delivered → Records | Every status saved; stock 7 → 6; time "About …"; pop-up says "Collect RM7 cash"; payment Paid; in Records; customer page changes without reload | **PASS** (SB-1030, RM7) | |
+| R-04 | FR-01 to FR-14 | **Pick up order, full path:** Berry Soda with "Less ice" and a request → Accept → Start preparing → Mark as ready → Mark as collected → Records | No delivery fee; no runner pop-up; stock 11 → 10; payment Paid; in Records; customer page changes without reload | **PASS** (SB-1031, RM3) | |
+| R-05 | FR-12 | Look at a new order with a choice and a request in Admin → Orders | Choice in capitals on yellow, request in quotation marks | **PASS** (SB-1032) | |
+| R-06 | FR-08, FR-13 | Order details → "+15 min" | Customer sees the new time and "Running 15 minutes late. Sorry for the wait." | **PASS** | |
+| R-07 | FR-09 | Add an item in a new category "Pasta" | New tab on the customer menu | **PASS** | |
+| R-08 | FR-09 | Add a choice to an item | Choice on the customer item page | **PASS** | |
+| R-09 | FR-10 | Mark sold out, then Mark available with a new quantity | Sold out, then "Available, 20 left" | **PASS** | |
+| R-10 | FR-13 | Reject one order and cancel one order, first without a reason | "Please give a short reason."; the customer sees the reason | **PASS** | |
+| R-11 | FR-13 | Cancel an order that is already Preparing | Stock does not come back | **PASS** (stock 9 → 7, stays 7; 24 December, stage 3 build) | |
+| R-12 | NF-04 | Open all 9 customer pages and 16 admin pages at 390 and 1024 px (debug build) | No layout errors, no cut text | **PASS** (0 layout errors; the check itself was proved with a 130 px screen). The fifth menu tab must be swiped on a phone, see KNOWN_LIMITATIONS 22 | |
+| R-13 | NF-07 | Sign in at `/admin` with an account that is not an operator | Refused with "This account cannot open the admin site…", and the message stays | **PASS** | |
+| R-14 | NF-05 | Block the database, open Home, Cart and Admin → Orders; unblock; press Try again | "The connection is slow" + Try again; then the page works; cart kept; operator still signed in | **PASS** | |
+| R-15 | NF-05 | Block `main.dart.js` (customer) or the admin code file | Slow message + Try again, no white screen | **PASS** | |
+| R-16 | NF-03 | First visit with our files limited to 50 KB per second | Logo at once; first screen much faster than before | **PASS** (see "Loading time") | |
+| R-17 | NF-06 | Reject a test order with the reason "Usability test" | Rejected; order stays | **PASS** (SB-1032) | |
+| R-18 | — | `Cache-Control` rules in `firebase.json` against every file in `build/web` | Pages and code `no-cache`; photos and text fonts 30 days; never both | **PASS** for the rules. The real headers: **NOT TESTED** (needs the live site) | |
+| R-19 | FR-03, FR-10 | Set Paused, try to order, set Open | "Too busy right now"; Checkout and Place order cannot be pressed; then they work again | **PASS** | |
+| R-20 | FR-14 | Records → "Download this list" and open the file | Correct file for the chosen days | **PASS** (12 orders of today; the content was read by a script, not opened in Excel) | |
+
+## Loading time
+
+Release build, empty cache, headless Chrome. Files from our own site limited to
+50 KB per second (about the speed measured from Firebase Hosting). Files from
+Google were **not** limited, so a slow phone network will take longer.
+
+| | Before | After |
+|---|---|---|
+| Something on the screen | 61.8 s (white until then) | 0.1 to 0.3 s (logo and "Loading...") |
+| First screen of the app | 61.8 s | 21.4 to 21.5 s |
+| All photos and files | 71.9 s | 24.0 s |
+| Downloaded, total | 3,601 KB | 2,908 KB |
+| Downloaded from our own site | 3,342 KB | 1,032 KB |
+| First screen without a limit | 1.3 to 2.0 s | 1.2 to 3.5 s |
+
+| File | Before (KB) | After (KB) |
+|---|---|---|
+| App code `main.dart.js` (compressed) | 839 | 776 |
+| Logo | 176.4 | 21.4 |
+| Category photos, three together | 226.3 | 51.7 |
+| Potato Spring and Loaded Fries photos | 76.5 | 48.8 |
+| Four mojito photos | 55.9 | 33.6 |
+| Icon-192 | 80.5 | 19.6 |
+| Icon-512 | 518.2 | 87.3 |
+
+## Not tested after the redesign
+
+| What | Why | How to test |
+|---|---|---|
+| Live site, mobile data, real loading time | Not deployed yet | DEPLOYMENT.md §3 |
+| Real phones, Safari (iOS), Firefox | Only headless Chrome was used | Repeat Part 1 and fill in the last column |
+| Sending a WhatsApp message | Nothing may be sent during tests | Tap on a phone; you press Send yourself |
+| Password reset email | The emulator does not deliver email | Live site: Forgot password |
+| Screen reader | None was used | TalkBack / VoiceOver |
+| Usability with real users | Not done yet | USABILITY_EVALUATION.md |
+
+# Part 2: before the redesign (history)
+
 **Environment for the recorded results:**
 
 - Date: 2026-12-08.
@@ -8,14 +87,8 @@
 - Browser: Chromium (headless), driven by Playwright scripts in `tools/e2e/`.
   T-01 used a debug build, because layout errors are only reported in debug mode.
 
-**Result values:**
-
-- **PASS**: observed working.
-- **FAIL**: observed not working.
-- **NOT TESTED**: not run yet. Do not change it to PASS without running the test.
-
-A result applies only to the environment above. Repeat the checklist in
-connected mode after deployment, and on real phones. Use the empty columns.
+A result applies only to the environment above. Do not fill in the empty
+columns any more; use Part 1.
 
 **Environment for the connected-mode column** (added 15 Dec 2026, reported by Qil):
 real Firebase project `santai-bites` (Spark plan), run with `flutter run -d chrome`
@@ -49,7 +122,7 @@ on a Windows laptop (Chrome), 11 Dec 2026. Real-phone results are in the
 | T-23 | NF-07, NF-06 | `cd rules_test && npm test`: security rules suite | All tests pass (incl. other customers cannot read orders, wrong prices rejected, 9+ lines rejected) | **PASS** (17/17) | | |
 | T-24 | — | `flutter analyze` and `flutter test` | No analyzer issues; all unit tests pass | **PASS** (0 issues; 16/16) | | |
 
-## Post-deployment checks (live site)
+## Post-deployment checks (live site, before the redesign)
 
 Live site: <https://santai-bites.web.app> (Firebase Hosting, project `santai-bites`).
 Checks from [DEPLOYMENT.md](DEPLOYMENT.md) §3. Results **reported by Qil**.
@@ -71,7 +144,7 @@ Checks from [DEPLOYMENT.md](DEPLOYMENT.md) §3. Results **reported by Qil**.
 The T-01 to T-24 "real phone" column is still empty: those exact steps were
 not repeated on the phone.
 
-## Not yet tested (honest list)
+## Not yet tested (list before the redesign)
 
 | Feature | Why not tested | How to test |
 |---|---|---|

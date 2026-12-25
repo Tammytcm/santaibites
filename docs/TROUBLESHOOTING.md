@@ -28,7 +28,7 @@ You ran without `--dart-define=USE_EMULATOR=true` but `lib/firebase_options.dart
 is still the placeholder. Either add the flag (demo mode) or run
 `flutterfire configure` (FIREBASE_SETUP.md Step 4).
 
-### 6. Admin login: "This account is not authorised to manage Santai Bites"
+### 6. Admin login: "This account cannot open the admin site"
 The email/password is correct, but there is no `operators/{uid}` document with
 `active: true` for that user. Check that the document ID is exactly the user's
 UID (FIREBASE_SETUP.md §3.7). In demo mode, run `node tools/create_demo_operator.mjs` again.
@@ -40,7 +40,7 @@ The demo operator exists only while the emulator runs. Run
 
 ### 8. Customer checkout: "The ordering system is not set up yet"
 The order counter does not exist yet. Sign in to the admin portal and press
-**Save settings** in Settings once, or load the demo data. Either action creates it.
+**Save changes** in Settings once, or load the demo data. Either action creates it.
 
 ### 9. "Order not available on this device"
 Guest orders belong to the browser that placed them (anonymous sign-in). A
@@ -50,7 +50,7 @@ on WhatsApp with the order reference (e.g. SB-1025). The operator can see
 every order in the admin portal.
 
 ### 10. Order history: "The database needs an index or setup step"
-The index in `firestore.indexes.json` was not deployed, or is still building.
+(Shown in My order.) The index in `firestore.indexes.json` was not deployed, or is still building.
 Run `firebase deploy --only firestore` and wait a few minutes.
 
 ### 11. Cart shows "price updated", or checkout says "The request was refused by the security rules"
@@ -62,7 +62,24 @@ reject any order whose prices, stock or shop status do not match the database.
 ### 11b. "This sign-in method is not enabled in Firebase"
 Anonymous or Email/Password sign-in is off. Turn both on in FIREBASE_SETUP.md Step 2.
 
-### 12. Page is blank or stuck on loading
+### 11c. "The connection is slow. Please check your internet and try again."
+The site could not get an answer from the database or could not download a
+file. It does not mean that the shop is closed or that the account is wrong.
+Check the internet and press **Try again**. In demo mode, check that the
+emulators are running. If it stays, a network may block `www.gstatic.com` or
+`firestore.googleapis.com`; try another network.
+
+### 11d. Home shows "Shop not set up yet"
+The database answered, but has no shop settings. Sign in at `/admin` and load
+the demo data or save Settings once.
+
+### 11e. Customers still see an old photo
+Browsers keep photos for 30 days. Give the new photo a new file name
+(DEPLOYMENT.md §4).
+
+### 12. Page is blank or stuck on "Loading..."
+- On a slow connection the first visit can take a minute. The logo and
+  "Loading..." are shown while the app downloads.
 - Open Chrome DevTools (F12) → **Console** and read the first red error.
 - In demo mode, check the emulators are still running (Terminal 1).
 - After a deployment, hard refresh (Ctrl+Shift+R / Cmd+Shift+R).

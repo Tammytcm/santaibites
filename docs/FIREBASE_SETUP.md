@@ -126,14 +126,14 @@ flutter run -d chrome
 Note: there is **no** `--dart-define=USE_EMULATOR=true`. The app now uses
 your real project.
 
-1. Open `/admin/login` (or use the **Admin portal** switch) and sign in with
-   the operator from Step 3.7.
-2. Go to **Admin → Settings**, set your real business details, and turn off
-   **"These are demo settings"**.
-3. Optional, for demonstrations: **Settings → Load / reset demo data** loads
-   the fictional menu and sample orders. Everything it creates is marked as
-   demo data, and **Remove demo data** deletes only those documents.
-4. Add your real menu in **Admin → Menu → Add item**.
+1. Open `/admin` and sign in with the operator from Step 3.7.
+2. **Settings → For testing → Load / reset demo data** loads the sample menu,
+   settings and orders. Everything it creates is marked as demo data. A later
+   reset replaces only those documents; orders placed by people always stay.
+3. For your own business: change **Settings** and **Business**, and add the
+   menu in **Menu → Add item**. The app has no button any more to remove the
+   demo data or to mark the settings as "not demo"; do that in the Firebase
+   Console (`isDemo` in `settings/business`) if you ever need it.
 
 ## Step 7: Publish
 

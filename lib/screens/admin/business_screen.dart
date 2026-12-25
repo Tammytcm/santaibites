@@ -107,8 +107,8 @@ class _BusinessScreenState extends State<BusinessScreen> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
-    if (data.loading) return const LoadingView();
-    if (data.error != null) return ErrorView(message: data.error!);
+    final wait = waitingFor(data);
+    if (wait != null) return wait;
     final s = data.settings;
     if (!s.exists) return const AdminPage(children: [AdminTitle('Business'), SetupNotice()]);
     if (!_filled) _fill(s);

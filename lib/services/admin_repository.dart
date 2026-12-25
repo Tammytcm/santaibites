@@ -7,7 +7,9 @@ import '../models/menu_item.dart';
 import '../models/order.dart';
 import '../models/order_status.dart';
 import '../models/payment.dart';
+import '../state/live_value.dart';
 import '../utils/order_eta.dart';
+import '../utils/reconnect.dart' as network;
 
 /// A problem an operator must resolve before continuing (e.g. not enough stock).
 class AdminActionProblem implements Exception {
@@ -28,16 +30,21 @@ class AdminRepository {
   DocumentReference<Map<String, dynamic>> get _settings => _db.collection('settings').doc('business');
 
   // ---------- live data ----------
-  Stream<List<Order>> watchOrders() => _orders
+  Stream<Answer<List<Order>>> watchOrders() => _orders
       .orderBy('createdAt', descending: true)
       .limit(AppConfig.adminOrderLimit)
-      .snapshots()
-      .map((q) => q.docs.map(Order.fromDoc).toList());
+      .snapshots(includeMetadataChanges: true)
+      .map((q) => (data: q.docs.map(Order.fromDoc).toList(), fromCache: q.metadata.isFromCache));
 
-  Stream<List<MenuItem>> watchMenu() =>
-      _menu.snapshots().map((q) => q.docs.map(MenuItem.fromDoc).toList()..sort(_menuOrder));
+  Stream<Answer<List<MenuItem>>> watchMenu() => _menu
+      .snapshots(includeMetadataChanges: true)
+      .map((q) => (data: q.docs.map(MenuItem.fromDoc).toList()..sort(_menuOrder), fromCache: q.metadata.isFromCache));
 
-  Stream<BusinessSettings> watchSettings() => _settings.snapshots().map(BusinessSettings.fromDoc);
+  Stream<Answer<BusinessSettings>> watchSettings() => _settings
+      .snapshots(includeMetadataChanges: true)
+      .map((s) => (data: BusinessSettings.fromDoc(s), fromCache: s.metadata.isFromCache));
+
+  Future<void> reconnect() => network.reconnect(_db);
 
   static int _menuOrder(MenuItem a, MenuItem b) {
     final c = MenuCategory.compare(a.category, b.category);

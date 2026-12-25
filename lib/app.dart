@@ -5,15 +5,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase/firebase_setup.dart';
 import 'routing/app_router.dart';
-import 'services/admin_repository.dart';
-import 'services/demo_data_service.dart';
 import 'services/order_repository.dart';
-import 'state/admin_data.dart';
 import 'state/cart_controller.dart';
 import 'state/customer_session.dart';
 import 'state/operator_session.dart';
 import 'state/shop_data.dart';
 import 'theme/app_theme.dart';
+import 'utils/reconnect.dart';
 
 /// Root widget: creates the shared services/state once and provides them to
 /// every screen (package:provider).
@@ -27,7 +25,11 @@ class SantaiBitesApp extends StatefulWidget {
 }
 
 class _SantaiBitesAppState extends State<SantaiBitesApp> {
-  late final OperatorSession _operator = OperatorSession(widget.firebase.adminAuth, widget.firebase.adminDb);
+  late final OperatorSession _operator = OperatorSession(
+    widget.firebase.adminAuth,
+    (uid) async => (await widget.firebase.adminDb.collection('operators').doc(uid).get()).data(),
+    reconnect: () => reconnect(widget.firebase.adminDb),
+  );
   late final GoRouter _router = buildRouter(_operator);
 
   @override
@@ -40,10 +42,9 @@ class _SantaiBitesAppState extends State<SantaiBitesApp> {
         ChangeNotifierProvider(create: (_) => ShopData(fb.customerDb)),
         ChangeNotifierProvider(create: (_) => CartController(widget.prefs)),
         Provider(create: (_) => OrderRepository(fb.customerDb)),
-        // admin side
+        // admin side (its live data is in routing/admin_area.dart)
+        Provider.value(value: fb),
         ChangeNotifierProvider.value(value: _operator),
-        ChangeNotifierProvider(create: (_) => AdminData(AdminRepository(fb.adminDb), _operator)),
-        Provider(create: (_) => DemoDataService(fb.adminDb)),
       ],
       child: MaterialApp.router(
         title: 'Santai Bites',

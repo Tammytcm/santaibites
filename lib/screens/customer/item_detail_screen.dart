@@ -56,7 +56,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   Widget build(BuildContext context) {
     final shop = context.watch<ShopData>();
     final cart = context.watch<CartController>();
-    if (shop.loading) return const LoadingView();
+    final wait = waitingFor(shop);
+    if (wait != null) return wait;
     final item = shop.item(widget.itemId);
     if (item == null) {
       return CustomerPage(backLabel: 'Back to menu', backPath: '/menu', children: [

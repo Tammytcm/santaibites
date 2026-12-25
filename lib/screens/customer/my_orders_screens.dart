@@ -45,14 +45,27 @@ class _MyOrdersLoaderState extends State<_MyOrdersLoader> {
     }
   }
 
+  Future<void> _retry() async {
+    setState(() {
+      _error = null;
+      _stream = null;
+    });
+    await context.read<OrderRepository>().reconnect();
+    if (mounted) await _start();
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_error != null) return ErrorView(message: _error!, onRetry: _start);
+    if (_error != null) return ErrorView(message: _error!, onRetry: _retry);
     if (_stream == null) return const LoadingView(message: 'Loading your orders…');
     return StreamBuilder<List<Order>>(
       stream: _stream,
       builder: (context, snap) {
-        if (snap.hasError) return ErrorView(message: friendlyError(snap.error!), onRetry: _start);
+        if (snap.hasError) {
+          return isConnectionError(snap.error!)
+              ? SlowView(onRetry: _retry)
+              : ErrorView(message: friendlyError(snap.error!), onRetry: _retry);
+        }
         if (!snap.hasData) return const LoadingView(message: 'Loading your orders…');
         return widget.builder(context, snap.data!);
       },

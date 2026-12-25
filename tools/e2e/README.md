@@ -3,7 +3,8 @@
 > **These scripts are for the old design (before the redesign of December 2026).**
 > They look for old texts and old demo items, so they do not pass on the new site.
 
-These Playwright scripts produced the results in `docs/TESTING_CHECKLIST.md`.
+These Playwright scripts produced the "before redesign" results (T-01 to T-22)
+in `docs/TESTING_CHECKLIST.md`. They were not run on the new design.
 They work **only against the local emulators** in demo mode. They create,
 change and delete data, so never point them at a real project.
 
@@ -12,7 +13,7 @@ change and delete data, so never point them at a real project.
 From the project folder (Terminal 1):
 
 ```bash
-flutter build web --no-web-resources-cdn --dart-define=USE_EMULATOR=true
+flutter build web --dart-define=USE_EMULATOR=true
 ```
 
 ```bash

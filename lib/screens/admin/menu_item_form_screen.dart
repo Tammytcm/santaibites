@@ -212,7 +212,8 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
-    if (data.loading) return const LoadingView();
+    final wait = waitingFor(data);
+    if (wait != null) return wait;
     void back() => context.go('/admin/menu');
     if (!_isNew && !_loaded) {
       final m = data.menuItem(widget.itemId!);

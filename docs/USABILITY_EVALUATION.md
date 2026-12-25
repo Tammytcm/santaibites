@@ -9,11 +9,14 @@ prioritised by severity and frequency.
 > Fill them in only with what you actually observe. Do not estimate or invent
 > participant data.
 
+> **Updated for the redesign (25 Dec 2026).** Tasks and wording match the new
+> screens. Do not start before the redesign is on the live site.
+
 > **Lecturer's instructions (added 15 Dec 2026). These override §7.4 where they differ.**
 > - Participants are **real end users** (e.g. UUM students), **not** members of our group.
 >   Group members may only act as facilitator or as the "other side" (§1).
-> - Every participant gets the **same, specific tasks** (e.g. "Add 2 Spicy Chicken
->   Skewers to the cart", not "add an item to the cart").
+> - Every participant gets the **same, specific tasks** (e.g. "Add 2 Loaded
+>   Fries to the cart", not "add an item to the cart").
 > - The **participant instructions and consent form** go in the report **appendix**.
 > - The usability report contains the **testing findings only**. No version 2 of the
 >   prototype is built; problems are listed as **recommendations**, ranked as in §8.
@@ -25,23 +28,38 @@ prioritised by severity and frequency.
 ## 1. Preparation checklist (facilitator)
 
 - [ ] Consent form and participant instructions prepared (both go in the report appendix).
-- [ ] Prototype URL ready. Use demo mode or a deployed demo project with
-      **demo data loaded**, never real customers' data.
-- [ ] Before **each** participant: Admin → Settings → **Load / reset demo
-      data**, so everyone starts from the same state:
+- [ ] The evaluation uses the **live site** <https://santai-bites.web.app>
+      (project owner's decision, 24 Dec 2026), with sample data. First check that the
+      redesign is deployed: the customer pages have the tabs Home, Menu, My order, Help.
+- [ ] Open the site once on the phone before the session. The first visit on a
+      slow connection can take a minute, and that is not part of any task.
+- [ ] Before **each** participant: Admin → **Settings → For testing → Load /
+      reset demo data**, so everyone starts from the same state:
   - business status Open;
-  - Strawberry Mojito sold out;
-  - 4 sample orders.
+  - Curly Potato sold out, all other sample items available;
+  - ten sample orders, SB-1015 to SB-1024, placed "today".
 
-  Note: the reset restores the demo menu, stock and the 4 sample orders, but it
-  does **not** delete orders placed by earlier participants, and order numbers
-  keep increasing. So do not use fixed order numbers in task cards (say "the
-  order you just placed"), and after each session cancel that participant's
-  order with the reason "Usability test".
+  One session at a time: the reset changes the site for everybody.
+- [ ] After **each** participant, end that participant's test orders with the
+      reason **"Usability test"**:
+  - status New: **Details → Reject**;
+  - status Accepted up to Out for delivery: **Details → Cancel order**.
+
+  Do **not** press "Mark as delivered" or "Mark as collected" on a test order. It
+  can then no longer be cancelled and counts in the totals of Records.
+- [ ] Know that **real orders cannot be deleted**, also not by operators. The
+      reset does not remove them either. Test orders stay in Records, and order
+      numbers keep increasing. So never use a fixed number for a new order in a
+      task card (say "the order you just placed").
+- [ ] **No WhatsApp message is sent.** The number on the site is a sample and
+      may belong to a stranger. If WhatsApp opens, go back.
+- [ ] Operator participants: the facilitator signs in before the session and logs
+      out after it. Do not give the password to participants.
 - [ ] Customer participants use a **phone** (NF-04). Operator participants
       use a laptop or tablet.
-- [ ] Each customer participant starts in a fresh browser session (private
-      window), so earlier orders do not appear.
+- [ ] Each customer participant gets a **new private window**, and it is closed
+      after the session. Orders and the cart belong to one browser, so otherwise
+      the next participant sees them.
 - [ ] Stopwatch / screen recorder (with consent), printed sheets.
 - [ ] A second facilitator acts as the "other side". The operator role
       accepts the customer's order in Task C5; a customer places the order
@@ -68,24 +86,26 @@ Test details to give customer participants (fictional):
 
 | # | Task given to the participant | Requirement(s) | Expected outcome / success criterion |
 |---|---|---|---|
-| C1 | "Find out whether Santai Bites is taking orders right now." | FR-03, NF-05 | Participant states "open / taking orders" (Home status card) |
-| C2 | "Find a drink that you can order now, and one that you cannot." | FR-01, FR-02 | Identifies Classic Mojito as available and Strawberry Mojito as sold out |
-| C3 | "Order 2 Spicy Chicken Skewers and 1 Classic Mojito for delivery, paying cash on delivery." | FR-04, FR-05, NF-03 | Reaches the confirmation page with an order reference (SB-…) |
-| C4 | "Check that the order recorded the right items, delivery address and total." | FR-06, NF-06 | Correctly reads items, address and the total (incl. RM 2.00 fee) on the confirmation / order page |
-| C5 | "Find out whether Santai Bites has accepted your order." *(facilitator accepts it during this task)* | FR-06, FR-07 | States "Accepted", having seen the status change without reloading |
-| C6 | "Find out how long the order will take and whether there is any delay." *(facilitator sets 20–30 min and a delay message)* | FR-07, FR-08, FR-13 | Reads the estimate and the delay message |
+| C1 | "Find out whether Santai Bites is taking orders right now." | FR-03, NF-05 | States "open" (green box on Home) |
+| C2 | "Find a drink that you can order now, and one item that is sold out." | FR-01, FR-02 | Names any mojito as available and Curly Potato as sold out |
+| C3 | "Order 1 Potato Spring without cheese, and ask for it to be cut into small pieces. Also order 1 Berry Soda. You want delivery and you pay cash." | FR-04, FR-05, NF-03 | Reaches "Thank you" with an order number (SB-…). The order has the choice "No cheese" and the written request |
+| C4 | "Check that the order has the right food, address and total." | FR-06, NF-06 | Reads the items, the address and the total **RM9** (RM4 + RM3 + RM2 delivery) |
+| C5 | "Find out whether Santai Bites has accepted your order." *(facilitator presses Accept during this task)* | FR-06, FR-07 | States "Accepted", without reloading the page |
+| C6 | "Find out when your food will be ready and whether it is late." *(facilitator presses "+15 min" in Order details)* | FR-07, FR-08, FR-13 | Reads the new time and "Running 15 minutes late" |
 
 ## 4. Operator tasks (from §7.4)
 
 | # | Task given to the participant | Requirement(s) | Expected outcome / success criterion |
 |---|---|---|---|
-| O1 | "Loaded Curly Fries have run out. Make sure customers cannot order them." | FR-10, FR-02 | Item marked sold out; customer menu shows "Sold out" |
-| O2 | "A new order has arrived. Find it and check the customer's phone number and address." | FR-11, FR-12 | Opens the new order and reads phone and address correctly |
-| O3 | "Accept the order and give the customer an estimated time of 20–30 minutes." | FR-06, FR-08, FR-13 | Status Accepted; estimate saved |
-| O4 | "The order is now being prepared. Update its progress." | FR-13 | Status Preparing |
-| O5 | "It is raining and the runner is late. Tell the customer." | FR-13 | Delay message saved and visible on the customer page |
-| O6 | "Pause ordering for a short break, then open again." | FR-10, FR-03 | Status Paused, then Open |
-| O7 *(optional, FR-14)* | "Find the completed order SB-1022 and check whether it was paid." | FR-14 | Finds the record and reads its payment status |
+| O1 | "Loaded Fries have run out. Make sure customers cannot order them." | FR-10, FR-02 | Pressed "Mark sold out"; the customer menu shows "Sold out" |
+| O2 | "A new order from Test Customer has arrived. Find it and read the phone number, the address and what the customer asked for." *(facilitator places the order of task C3 just before)* | FR-11, FR-12 | Reads phone, address, "No cheese" and the request correctly |
+| O3 | "Accept the order. What time does the customer see?" | FR-06, FR-08, FR-13 | Status Accepted; reads the estimated time in Order details |
+| O4 | "You start cooking, and then the food is ready. Update the order." | FR-13 | Status Ready for delivery; closes the runner pop-up with "Not now" |
+| O5 | "It is raining and the order will be 15 minutes late. Tell the customer." | FR-13 | Pressed "+15 min"; the delay shows on the customer page |
+| O6 | "Stop new orders for a short break, then open again." | FR-10, FR-03 | Status Paused and saved, then Open and saved |
+| O7 *(optional, FR-14)* | "Find the finished order SB-1015 from today. Was it paid?" | FR-14 | Finds it in Records and says it is paid |
+
+SB-1015 is a sample order that the reset creates again, so its number is always the same.
 
 ## 5. Observation sheet (one per participant)
 

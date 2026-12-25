@@ -5,10 +5,10 @@ described in the *UCD Proposal* (§6–§9, storyboard Figures 8–27). It is bu
 with **Flutter Web** and **Firebase** (Authentication, Cloud Firestore, Hosting).
 
 - **Customers** browse the menu, see whether the stall is open, and see what
-  is sold out. They order for delivery or self-pickup as a guest (no
-  registration), then follow the order status, estimate and delay messages
-  live.
-- **Operators** use an admin portal. They manage the menu, stock and business
+  is sold out. They choose options ("No cheese"), write a request, and order
+  for delivery or pick up as a guest (no registration). Then they follow the
+  order status, estimated time and delays live.
+- **Operators** use an admin site at `/admin`. They manage the menu, stock and business
   status; accept or reject orders; update progress and delays; record
   payments; and export records to CSV.
 
@@ -62,10 +62,10 @@ flutter run -d chrome --dart-define=USE_EMULATOR=true
 
 Then:
 
-1. Open **Admin portal** and sign in as `operator@santaibites.demo` /
+1. Open `/admin` and sign in as `operator@santaibites.demo` /
    `demo-only-123`. This account exists **only in the local emulator**.
 2. Go to **Settings → Load / reset demo data**.
-3. Switch to **Customer site** and place an order.
+3. Open the address without `/admin` in another tab and place an order.
 
 ## Documentation
 
@@ -75,7 +75,7 @@ Then:
 | [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) | Creating the Firebase project, sign-in methods, first operator, rules |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Building and publishing to Firebase Hosting |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Common errors and fixes |
-| [docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md) | 24 functional test cases with recorded results |
+| [docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md) | Test cases and results, before and after the redesign, with loading times |
 | [docs/TRACEABILITY_MATRIX.md](docs/TRACEABILITY_MATRIX.md) | Requirement → screen → test → status |
 | [docs/USABILITY_EVALUATION.md](docs/USABILITY_EVALUATION.md) | Phase 4 tasks, recording sheets, questionnaire, severity scale |
 | [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | What the prototype does not do, and why |
@@ -89,23 +89,23 @@ Then:
 santai_bites/
 ├── lib/
 │   ├── main.dart, app.dart        # start-up, providers, MaterialApp.router
-│   ├── config/app_config.dart     # demo/connected switch, preview switch
+│   ├── config/app_config.dart     # demo/connected switch
 │   ├── firebase/                  # Firebase start-up (customer + admin app instances)
 │   ├── firebase_options.dart      # placeholder → replaced by `flutterfire configure`
 │   ├── models/                    # Order, MenuItem, BusinessSettings, statuses…
 │   ├── services/                  # Firestore reads/writes (orders, admin, demo data)
 │   ├── state/                     # ChangeNotifiers: cart, sessions, live data
-│   ├── routing/app_router.dart    # URLs and admin access guard
-│   ├── screens/customer/          # Home, Menu, Product, Cart, Checkout, Confirmation, My order, History, Help
+│   ├── routing/                   # app_router: URLs and access guard; admin_area: admin code, loaded only at /admin
+│   ├── screens/customer/          # Home, Menu, Item, Cart, Checkout, Order placed, My order, Order details, Help
 │   ├── screens/admin/             # Login, Dashboard, Orders, Order details, Menu, Item form,
-│   │                              # Business, Delivery, Records, Settings, Password recovery
+│   │                              # Business, Records, Settings, Password recovery
 │   ├── widgets/                   # shared UI (layout, badges, inputs, order widgets, shells)
 │   ├── theme/                     # colours, spacing, ThemeData (final design palette and fonts)
 │   └── utils/                     # money (sen), Malaysian time, validators, WhatsApp, CSV
 ├── test/                          # Dart unit tests
 ├── rules_test/                    # Firestore security-rules tests (Node + emulator)
 ├── tools/create_demo_operator.mjs # creates an operator in the LOCAL emulator only
-├── assets/images/menu/            # put real product photos here
+├── assets/images/menu/            # product photos
 ├── firestore.rules                # security rules
 ├── firestore.indexes.json         # composite index for order history
 ├── firebase.json                  # hosting + emulator configuration
@@ -114,7 +114,7 @@ santai_bites/
 
 ## Key technical decisions (summary)
 
-- **Money is stored as integer sen** (RM 2.50 → `250`) to avoid rounding errors.
+- **Money is stored as integer sen** (RM2.50 → `250`) to avoid rounding errors.
 - **Times are shown in Malaysian time (UTC+8)**. Firestore stores server timestamps.
 - **Each order stores a snapshot** of item names and prices, so later menu
   edits never change past orders.
@@ -127,7 +127,8 @@ santai_bites/
   
   This keeps the project on the free Spark plan.
 - **Stock lifecycle:** deducted when the operator **accepts** an order,
-  restored if an accepted order is **cancelled**, untouched for **rejected** orders.
+  given back only if the order is **cancelled** while still Accepted (later the
+  food is already being made), untouched for **rejected** orders.
 - **Duplicate-submit protection:** every checkout reserves an order ID, and
   repeated taps or retries reuse it.
 - **Customer privacy:** customers can read only their own orders. Phone

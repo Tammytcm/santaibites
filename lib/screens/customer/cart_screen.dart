@@ -14,6 +14,7 @@ import '../../utils/order_calculator.dart';
 import '../../widgets/business_status_panel.dart';
 import '../../widgets/customer_ui.dart';
 import '../../widgets/layout.dart';
+import '../../widgets/states.dart';
 import '../../widgets/product_image.dart';
 
 /// Shopping cart – FR-01, FR-04, FR-05.
@@ -59,6 +60,10 @@ class _CartScreenState extends State<CartScreen> {
   Widget build(BuildContext context) {
     final cart = context.watch<CartController>();
     final shop = context.watch<ShopData>();
+    if (!cart.isEmpty) {
+      final wait = waitingFor(shop);
+      if (wait != null) return wait;
+    }
     final s = shop.settings;
     final menu = shop.menuById;
     final problems = shop.menuLoaded ? OrderRepository.findItemProblems(cart.lines, menu) : const <String>[];
@@ -82,7 +87,7 @@ class _CartScreenState extends State<CartScreen> {
       if (cart.isEmpty)
         const CustomerCard(children: [Text('Your cart is empty.')])
       else ...[
-        if (shop.settingsLoaded && !s.acceptsOrders) BusinessStatusPanel(settings: s),
+        if (s.exists && !s.acceptsOrders) BusinessStatusPanel(settings: s),
         if (_changes.isNotEmpty)
           NoticeBox(tone: NoticeTone.warning, title: 'Your cart was updated', message: _changes.join('\n')),
         FulfilmentPicker(settings: s, selected: fulfilment, onChanged: (f) => cart.fulfilment = f),

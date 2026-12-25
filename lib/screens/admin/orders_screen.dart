@@ -56,8 +56,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AdminData>();
-    if (data.loading) return const LoadingView(message: 'Loading orders…');
-    if (data.error != null) return ErrorView(message: data.error!);
+    final wait = waitingFor(data, 'Loading orders…');
+    if (wait != null) return wait;
     final found = data.active.where((o) => AdminOrders.matches(o, _search.text)).toList();
     final shown = AdminOrders.oldestFirst(found.where(_tab.matches));
     final search = OrderSearchField(controller: _search, onChanged: () => setState(() {}));
