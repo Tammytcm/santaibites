@@ -77,4 +77,4 @@ flutter pub upgrade
 ```
 
 Upgrade one major version at a time, then re-run all checks and the manual
-TESTING_CHECKLIST items R-01 to R-20.
+TESTING_CHECKLIST items R-01 to R-23.

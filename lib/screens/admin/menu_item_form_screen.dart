@@ -110,9 +110,6 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
       priceSen: Money.parseToSen(_price.text)!,
       imageAsset: _photo,
       imageUrl: _link,
-      // A quantity above 0 makes the item available. Without a quantity only
-      // "Mark available" does.
-      available: (stock ?? 0) > 0 || widget.markAvailable || (_original?.available ?? true),
       visible: _active,
       featured: _featured,
       stock: stock,
@@ -123,7 +120,10 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
     );
     setState(() => _saving = true);
     try {
-      await context.read<AdminData>().repo.saveMenuItem(item, isNew: _isNew);
+      final repo = context.read<AdminData>().repo;
+      await (_isNew
+          ? repo.addMenuItem(item)
+          : repo.updateMenuItem(item, stockChanged: stock != _original!.stock, markAvailable: widget.markAvailable));
       if (!mounted) return;
       showMessage(context, _isNew ? '${item.name} is added to the menu.' : '${item.name} is saved. Customers see it now.');
       context.go('/admin/menu');

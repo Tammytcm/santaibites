@@ -23,8 +23,9 @@ with Ctrl+C. If needed, restart the computer. You can also change the port in
 `firebase.json`. If you change 8080 or 9099, also change them in
 `lib/config/app_config.dart`. For 9099, change it in `web/index.html` as well.
 
-### 5. App shows "Santai Bites is not connected yet"
-You ran without `--dart-define=USE_EMULATOR=true` but `lib/firebase_options.dart`
+### 5. The app never starts and only shows "The connection is slow"
+Often it is the network, see 11c. If the network is fine, open the browser
+console (F12); the technical reason is printed there. For developers: maybe you ran without `--dart-define=USE_EMULATOR=true` but `lib/firebase_options.dart`
 is still the placeholder. Either add the flag (demo mode) or run
 `flutterfire configure` (FIREBASE_SETUP.md Step 4).
 

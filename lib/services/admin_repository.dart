@@ -71,12 +71,32 @@ class AdminRepository {
   }
 
   // ---------- menu ----------
-  Future<void> saveMenuItem(MenuItem item, {required bool isNew}) {
-    final data = {...item.toMap(), 'updatedAt': FieldValue.serverTimestamp()};
-    if (isNew) {
-      return _menu.doc().set({...data, 'createdAt': FieldValue.serverTimestamp()});
-    }
-    return _menu.doc(item.id).update(data);
+  Future<void> addMenuItem(MenuItem item) => _menu.doc().set({
+        ...item.toMap(),
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+  /// Saves the Edit item page. See [menuEdit].
+  Future<void> updateMenuItem(MenuItem item, {required bool stockChanged, bool markAvailable = false}) =>
+      _menu.doc(item.id).update({
+        ...menuEdit(item, stockChanged: stockChanged, markAvailable: markAvailable),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+  /// The fields the Edit item page writes. An order can be accepted while the
+  /// page is open, so `stock` and `available` are left out (the database keeps
+  /// its current values) unless the operator changed the quantity or came from
+  /// "Mark available".
+  static Map<String, dynamic> menuEdit(MenuItem item, {required bool stockChanged, bool markAvailable = false}) {
+    final data = item.toMap()
+      ..remove('stock')
+      ..remove('available');
+    if (stockChanged || markAvailable) data['stock'] = item.stock;
+    // A quantity above 0 makes the item available. Without a quantity only
+    // "Mark available" does.
+    if (markAvailable || (stockChanged && (item.stock ?? 0) > 0)) data['available'] = true;
+    return data;
   }
 
   /// Old orders keep their own copy of name and price, so history is safe.

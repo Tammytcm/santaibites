@@ -81,9 +81,9 @@ should be reported honestly in any evaluation.
     downloaded once. The logo and "Loading..." show at once. The engine and the
     Firebase files come from Google (`www.gstatic.com`); if a network blocks
     that server, the site cannot start.
-21. **If Firebase's own files cannot be downloaded**, the text for developers
-    "Santai Bites is not connected yet" can still appear instead of the
-    "connection is slow" message.
+21. **The quantity on an open Edit item page does not follow new orders.** Saving
+    other changes keeps the stock of the database. But if the operator types a new
+    quantity, that number is saved, also when an order was accepted meanwhile.
 22. **On a 390 px phone the fifth menu tab** (for example Pasta) is partly
     outside the screen. Swipe the tabs sideways to reach it.
 

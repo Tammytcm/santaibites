@@ -23,11 +23,21 @@ import '../../widgets/states.dart';
 const _quickReasons = ['Item sold out', 'Outside delivery area', 'Shop closing soon', 'Customer requested cancellation'];
 
 /// Moves the order to its next status. The runner pop-up opens by itself when
-/// a delivery order becomes ready.
+/// a delivery order becomes ready. Asks first when steps are left out.
 Future<void> moveOrder(BuildContext context, Order o, OrderStatus to, {String reason = ''}) async {
   // The card that was tapped can disappear, so use the page below everything.
   final page = Navigator.of(context, rootNavigator: true).context;
   final data = context.read<AdminData>();
+  if (o.status.skipsTo(to, o.fulfilment)) {
+    final yes = await confirmDanger(
+      page,
+      title: 'Skip to ${to.label}?',
+      message: 'You cannot go back to an earlier step.',
+      yes: 'Yes, skip',
+      no: 'No, go back',
+    );
+    if (!yes || !page.mounted) return;
+  }
   try {
     await data.repo.changeStatus(o, to, reason: reason);
     if (!page.mounted) return;

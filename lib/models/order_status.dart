@@ -57,4 +57,11 @@ enum OrderStatus {
   }
 
   bool canMoveTo(OrderStatus to, Fulfilment f) => nextOptions(f).contains(to);
+
+  /// True when moving to [to] leaves out one or more steps. Never true for
+  /// the normal next step, or for rejected and cancelled.
+  bool skipsTo(OrderStatus to, Fulfilment f) {
+    final t = track(f);
+    return t.contains(this) && t.indexOf(to) > t.indexOf(this) + 1;
+  }
 }

@@ -20,7 +20,7 @@ not deployed yet. Fill in the last column after the deploy.
 
 | ID | Requirement | Test steps | Expected result | Result (demo mode) | Result (live site, phone) |
 |---|---|---|---|---|---|
-| R-01 | all | `flutter analyze` and `flutter test` | No issues; all tests pass | **PASS** (0 issues with `dart analyze`; 86 of 86) | — |
+| R-01 | all | `flutter analyze` and `flutter test` | No issues; all tests pass | **PASS** (0 issues with `dart analyze`; 96 of 96) | — |
 | R-02 | NF-06, NF-07 | `rules_test` (security rules) | All pass; 8 lines accepted, 9 refused | **PASS** (22 of 22) | — |
 | R-03 | FR-01 to FR-14 | **Delivery order, full path:** Loaded Fries with "Sauce on the side" and a request → Accept → Start preparing → Mark as ready → runner pop-up → Out for delivery → Mark as delivered → Records | Every status saved; stock 7 → 6; time "About …"; pop-up says "Collect RM7 cash"; payment Paid; in Records; customer page changes without reload | **PASS** (SB-1030, RM7) | |
 | R-04 | FR-01 to FR-14 | **Pick up order, full path:** Berry Soda with "Less ice" and a request → Accept → Start preparing → Mark as ready → Mark as collected → Records | No delivery fee; no runner pop-up; stock 11 → 10; payment Paid; in Records; customer page changes without reload | **PASS** (SB-1031, RM3) | |
@@ -40,6 +40,9 @@ not deployed yet. Fill in the last column after the deploy.
 | R-18 | — | `Cache-Control` rules in `firebase.json` against every file in `build/web` | Pages and code `no-cache`; photos and text fonts 30 days; never both | **PASS** for the rules. The real headers: **NOT TESTED** (needs the live site) | |
 | R-19 | FR-03, FR-10 | Set Paused, try to order, set Open | "Too busy right now"; Checkout and Place order cannot be pressed; then they work again | **PASS** | |
 | R-20 | FR-14 | Records → "Download this list" and open the file | Correct file for the chosen days | **PASS** (12 orders of today; the content was read by a script, not opened in Excel) | |
+| R-21 | FR-09, FR-10 | Open Edit item, accept an order for that item in another tab, then press Save without changing the quantity | The lower stock stays | **PASS** (stock 10 → 9, still 9 after Save) | |
+| R-22 | FR-13 | Order details: tap Collected on an Accepted order; "No, go back"; tap Preparing; tap Collected, "Yes, skip" | "Skip to Collected?" asks first; No changes nothing; the normal next step does not ask | **PASS** (SB-1033) | |
+| R-23 | NF-05 | Block each Firebase file from Google in turn (app, auth, firestore), then allow it and press Try again | "The connection is slow" + Try again, no developer text; then Home opens | **PASS** (all three) | |
 
 ## Loading time
 

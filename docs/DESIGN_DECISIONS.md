@@ -94,7 +94,8 @@ limit (tested in `rules_test/limits.test.js`).
 - `rejected` is allowed only from `submitted`. `cancelled` is allowed from any
   non-final status. Both need a reason of at least 3 characters.
 - Status can only move forward. Skipping steps is allowed: a small stall
-  might go straight from accepted to out for delivery.
+  might go straight from accepted to out for delivery. The app asks first
+  ("Skip to Delivered?"), because there is no way back.
 - Delivered or Collected also sets the payment to Paid in the same write. The
   operator can correct it afterwards.
 
@@ -107,6 +108,7 @@ limit (tested in `rules_test/limits.test.js`).
 | Order cancelled while **Accepted** | given back |
 | Order cancelled from **Preparing** onwards | not given back (the food is already being made) |
 | Operator presses "Mark sold out" | set to 0, if stock is counted |
+| Operator saves Edit item | unchanged, unless the quantity was changed or the page was opened with "Mark available" |
 | Order rejected | unchanged (never deducted) |
 | Item stock = 0 | shown as Sold out; cannot be ordered |
 

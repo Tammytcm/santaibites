@@ -107,6 +107,8 @@ evaluation materials, known limitations, maintenance, design decisions.
   messages, full check and documentation.
 - Results and what was **not** tested: `docs/TESTING_CHECKLIST.md`, Part 1.
 - Decisions: `docs/DESIGN_DECISIONS.md` §4.
+- After stage 6: Edit item no longer overwrites the stock, skipping order steps
+  asks first, and no developer text when the Firebase files cannot load.
 - **Not deployed yet.** The live site still shows the old design.
 
 ## Not done yet / next steps
@@ -117,7 +119,7 @@ evaluation materials, known limitations, maintenance, design decisions.
 1. **Phase 4 usability testing** by the instrument team with real end users,
    using `docs/USABILITY_EVALUATION.md`. Report findings only and list problems
    as recommendations (no version 2, per the lecturer).
-2. Rows R-01 to R-20 on the live site and on real phones; iOS Safari and Firefox.
+2. Rows R-01 to R-23 on the live site and on real phones; iOS Safari and Firefox.
 3. Optional: real product photos in `assets/images/menu/` (own or licensed).
    Menu, prices and contact details stay **fictional demo data**, because
    Santai Bites has stopped operating.
